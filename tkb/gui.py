@@ -5,13 +5,14 @@ import copy
 import hashlib
 import json
 import os
+import shutil
 import sys
 import time
 import traceback
 from pathlib import Path
 
 from PySide6.QtCore import QMimeData, QObject, QPoint, QThread, QTimer, Qt, Signal
-from PySide6.QtGui import QAction, QBrush, QColor, QDrag, QFont, QKeySequence, QShortcut
+from PySide6.QtGui import QAction, QBrush, QColor, QDrag, QFont, QKeySequence, QPalette, QShortcut
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QCheckBox, QComboBox,
                                QDialog, QDialogButtonBox, QFileDialog, QFrame, QGridLayout, QGroupBox,
                                QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget, QListWidgetItem,
@@ -21,11 +22,13 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QC
 
 from . import assign as A
 from . import excel, importers, model, solver
-from .gui_old import AssignTab, SchoolTab, SubjectTab
+from .dialogs import AssignTab, SchoolTab, SubjectTab
 from .model import PREF_LABELS, SHIFT_NAMES
 
 APP = "Xếp TKB Giáo viên"
 ACCENT = "#1f5fa8"
+INK = "#1b2430"        # màu chữ chính
+MUTED = "#4f5b6b"      # chữ gợi ý
 GOOD = "#d9f2e3"
 BAD = "#fbdada"
 SUBJECT_COLORS = ["#FDE2E4", "#E2ECE9", "#DDEBF7", "#FFF1C1", "#E8DFF5", "#FCE1C9", "#D5F0E3",
@@ -33,24 +36,98 @@ SUBJECT_COLORS = ["#FDE2E4", "#E2ECE9", "#DDEBF7", "#FFF1C1", "#E8DFF5", "#FCE1C
 FIXED_COLOR = "#E5E7EB"
 STYLE = f"""
 QWidget {{ font-size: 14px; }}
-QPushButton {{ padding: 7px 14px; border-radius: 6px; border: 1px solid #b8c4d6; background: #f5f7fb; }}
+QToolTip {{ color: {INK}; background: #fffbe6; border: 1px solid #c9b458; padding: 4px; }}
+QPushButton {{ padding: 7px 14px; border-radius: 6px; border: 1px solid #b8c4d6; background: #f5f7fb; color: {INK}; }}
 QPushButton:hover {{ background: #e8eef8; }}
-QPushButton:disabled {{ color: #9aa3b0; }}
+QPushButton:disabled {{ color: #9aa3b0; background: #f1f3f6; border-color: #d5dbe5; }}
 QPushButton#primary {{ background: {ACCENT}; color: white; border: none; font-weight: 600; }}
 QPushButton#primary:hover {{ background: #184d8a; }}
-QPushButton#primary:disabled {{ background: #9db5d4; }}
+QPushButton#primary:disabled {{ background: #9db5d4; color: white; }}
 QPushButton#big {{ background: {ACCENT}; color: white; border: none; font-weight: 700; font-size: 18px; padding: 14px 28px; }}
-QListWidget#steps {{ background: #eef2f8; border: none; font-size: 15px; }}
-QListWidget#steps::item {{ padding: 14px 12px; border-radius: 6px; margin: 2px 6px; }}
+QPushButton#big:hover {{ background: #184d8a; }}
+QPushButton#big:disabled {{ background: #9db5d4; color: white; }}
+QListWidget#steps {{ background: #eef2f8; border: none; font-size: 15px; outline: 0; }}
+QListWidget#steps::item {{ padding: 14px 12px; border-radius: 6px; margin: 2px 6px; color: {INK}; }}
+QListWidget#steps::item:hover:!selected {{ background: #dfe7f3; }}
 QListWidget#steps::item:selected {{ background: {ACCENT}; color: white; }}
-QLabel#h1 {{ font-size: 22px; font-weight: 700; color: #1b2430; }}
-QLabel#hint {{ color: #5a6575; }}
+QLabel#h1 {{ font-size: 22px; font-weight: 700; color: {INK}; }}
+QLabel#hint {{ color: {MUTED}; }}
 QFrame#drop {{ border: 2px dashed #9fb3cf; border-radius: 10px; background: #f7f9fc; }}
 QFrame#drop[ok="true"] {{ border: 2px solid #3a9a5b; background: #eef8f1; }}
 """
 
+
+
+def light_palette():
+    """Bảng màu sáng cố định: giao diện giống nhau dù máy đang bật Dark Mode hay không."""
+    pal = QPalette()
+    C, G = QPalette.ColorRole, QPalette.ColorGroup
+    for role, col in ((C.Window, "#f6f8fb"), (C.WindowText, INK), (C.Base, "#ffffff"), (C.AlternateBase, "#f3f6fa"),
+                      (C.Text, INK), (C.Button, "#f5f7fb"), (C.ButtonText, INK), (C.BrightText, "#b42318"),
+                      (C.Highlight, "#cfe0f5"), (C.HighlightedText, INK), (C.ToolTipBase, "#fffbe6"),
+                      (C.ToolTipText, INK), (C.PlaceholderText, "#8a94a3"), (C.Link, ACCENT),
+                      (C.Light, "#ffffff"), (C.Midlight, "#e9edf3"), (C.Mid, "#c5cdd8"), (C.Dark, "#9aa3b0"),
+                      (C.Shadow, "#6b7480")):
+        pal.setColor(role, QColor(col))
+    for role in (C.WindowText, C.Text, C.ButtonText):
+        pal.setColor(G.Disabled, role, QColor("#9aa3b0"))
+    return pal
+
+
+def apply_theme(app):
+    app.setStyle("Fusion")
+    app.setPalette(light_palette())
+    app.setStyleSheet(STYLE)
+
+
 DOCS = Path.home() / "Documents" / "XepTKB"
 AUTOSAVE = DOCS / "tu_dong_luu.tkb"
+KEEP_BACKUPS = 40
+SNAPSHOT_MINUTES = 10        # đang làm việc: cứ 10 phút cất thêm một bản (nếu có thay đổi)
+BACKUP_TAGS = {"dang_lam": "trước khi mở / đưa file khác vào", "ban_goc": "bản gốc của file đã mở",
+               "lan_truoc": "lần làm việc trước", "dinh_ky": "tự động trong lúc làm việc",
+               "truoc_xep": "trước khi xếp lại TKB", "truoc_chia": "trước khi chia / sửa phân công",
+               "khan_cap": "lúc phần mềm gặp lỗi", "hong": "file bị hỏng (không mở được)"}
+
+
+def backup_dir():
+    return DOCS / "sao_luu"
+
+
+def backup_file(src, tag="truoc"):
+    """Cất một bản của file src vào thư mục sao_luu (giữ KEEP_BACKUPS bản mới nhất). Không bao giờ gây lỗi."""
+    try:
+        src = Path(src)
+        if not src.exists():
+            return
+        d = backup_dir()
+        d.mkdir(parents=True, exist_ok=True)
+        dst = d / f"{time.strftime('%Y-%m-%d_%H-%M-%S')}_{tag}_{src.stem}.tkb"
+        n = 1
+        while dst.exists():                         # hai bản trong cùng một giây: không ghi đè lên nhau
+            n += 1
+            dst = dst.with_name(f"{dst.stem[:-2] if n > 2 else dst.stem}-{n}.tkb")
+        shutil.copy2(src, dst)
+        for old in sorted(d.glob("*.tkb"))[:-KEEP_BACKUPS]:
+            old.unlink()
+        return dst
+    except Exception:
+        return None
+
+
+def list_backups():
+    """[(đường dẫn, 'ngày giờ · lý do')] mới nhất trước; bỏ qua file hỏng."""
+    out = []
+    for f in sorted(backup_dir().glob("*.tkb"), reverse=True):
+        tag = next((k for k in BACKUP_TAGS if f.name[19:].startswith(f"_{k}_")), None)
+        if tag == "hong":
+            continue
+        try:
+            when = time.strftime("%d/%m/%Y %H:%M", time.strptime(f.name[:19], "%Y-%m-%d_%H-%M-%S"))
+        except ValueError:
+            when = f.name
+        out.append((f, f"{when}  ·  {BACKUP_TAGS.get(tag, 'bản sao lưu')}"))
+    return out
 
 
 def _btn(text, slot=None, kind=None, tip=None):
@@ -130,7 +207,7 @@ class DropZone(QFrame):
         self.setCursor(Qt.PointingHandCursor)
         v = QVBoxLayout(self)
         self.t = QLabel(title)
-        self.t.setStyleSheet("font-size:17px; font-weight:600")
+        self.t.setStyleSheet(f"font-size:17px; font-weight:600; color:{INK}")
         self.s = QLabel(sub)
         self.s.setObjectName("hint")
         self.s.setWordWrap(True)
@@ -191,7 +268,7 @@ class ImportPage(QWidget):
         lay.addLayout(hb)
         self.summary = QLabel()
         self.summary.setWordWrap(True)
-        self.summary.setStyleSheet("font-size:15px; padding:8px; background:#eef4fb; border-radius:6px")
+        self.summary.setStyleSheet(f"font-size:15px; padding:8px; background:#eef4fb; color:{INK}; border-radius:6px")
         self.summary.setVisible(False)
         lay.addWidget(self.summary)
         sp = QSplitter()
@@ -336,6 +413,7 @@ class ImportPage(QWidget):
         for t in p["teachers"]:
             if t["name"] in old:
                 t["prefs"] = {"con_nho": bool(old[t["name"]].get("con_nho")), "o_xa": bool(old[t["name"]].get("o_xa"))}
+        self.win.backup_current()
         self.win.set_project(p, keep_path=False)
         self.win.go(1)
 
@@ -545,6 +623,8 @@ class AssignPage(QWidget):
             QMessageBox.warning(self, APP, "\n".join(r.get("issues", [])) or "Không chia được.")
             return
         p = self.win.p
+        if p["assign"]:
+            self.win.backup_current("truoc_chia")
         p["assign"] = r["assign"]
         p["assign_state"] = {"opts": opts, "changes": r["changes"], "issues": r["issues"]}
         p["result"] = None
@@ -571,6 +651,7 @@ class AssignPage(QWidget):
         bb.rejected.connect(d.reject)
         v.addWidget(bb)
         if d.exec() == QDialog.Accepted:
+            self.win.backup_current("truoc_chia")
             tab.store(p)
             p["result"] = None
             self.win.changed()
@@ -588,7 +669,7 @@ class RulesPage(QWidget):
         self.text = QLabel()
         self.text.setWordWrap(True)
         self.text.setTextFormat(Qt.RichText)
-        self.text.setStyleSheet("font-size:15px; line-height:150%; background:white; padding:14px; border-radius:8px")
+        self.text.setStyleSheet(f"font-size:15px; line-height:150%; background:white; color:{INK}; padding:14px; border-radius:8px")
         sc = QScrollArea()
         sc.setWidgetResizable(True)
         sc.setWidget(self.text)
@@ -669,7 +750,7 @@ class RulesPage(QWidget):
 
 # =================================================================== Bước 5: xếp lịch
 class SolvePage(QWidget):
-    LEVELS = [("Nhanh – khoảng 1 phút", 60), ("Tốt – khoảng 3 phút (nên dùng)", 180), ("Rất tốt – khoảng 10 phút", 600)]
+    LEVELS = [("Nhanh – tối đa 1 phút", 60), ("Tốt – tối đa 3 phút (nên dùng)", 180), ("Rất tốt – tối đa 10 phút", 600)]
 
     def __init__(self, win):
         super().__init__()
@@ -678,7 +759,10 @@ class SolvePage(QWidget):
         self.t0 = 0
         lay = QVBoxLayout(self)
         lay.addWidget(_h1("Bước 5. Xếp thời khóa biểu"))
-        lay.addWidget(_hint("Chọn mức độ rồi bấm nút. Trong lúc chờ có thể bấm Dừng để lấy kết quả tốt nhất đến lúc đó."))
+        lay.addWidget(_hint("Chọn mức độ rồi bấm nút. Phần mềm tự dừng sớm khi kết quả không còn cải thiện; "
+                            "trong lúc chờ có thể bấm Dừng để lấy kết quả tốt nhất đến lúc đó."))
+        self.info = {}
+        self.keep = False
         hb = QHBoxLayout()
         hb.addWidget(QLabel("Mức độ:"))
         self.level = QComboBox()
@@ -710,8 +794,12 @@ class SolvePage(QWidget):
         if r and r.get("lessons") and not self.timer.isActive():
             self.msg.setText("✓ Đã có thời khóa biểu. Xếp lại nếu bạn vừa thay đổi dữ liệu, hoặc sang bước 6 để xem.")
 
-    def run(self):
+    def run(self, keep=False):
+        """keep=True: tối ưu lại từ TKB đang có, giữ nguyên các tiết đã ghim."""
+        if self.timer.isActive():
+            return
         p = self.win.p
+        keep = bool(keep) and bool((p.get("result") or {}).get("lessons"))
         errs, _ = solver.check(p)
         if errs:
             QMessageBox.warning(self, APP, "Dữ liệu còn lỗi, chưa xếp được:\n\n• " + "\n• ".join(errs[:8]) +
@@ -721,6 +809,9 @@ class SolvePage(QWidget):
         snap = copy.deepcopy(p)
         snap["time_limit"] = self.limit
         snap["result"] = None
+        cur = copy.deepcopy(p["result"]["lessons"]) if keep else None
+        self.keep = keep
+        self.info = info = {}
         self.stop_flag = False
         self.t0 = time.time()
         self.btn.setEnabled(False)
@@ -730,19 +821,28 @@ class SolvePage(QWidget):
         self.timer.start(500)
         self._tick()
         h = input_hash(p)
-        run_bg(self, lambda: solver.solve(snap, stop=lambda: self.stop_flag), lambda r: self._done(r, h))
+        run_bg(self, lambda: solver.solve(snap, stop=lambda: self.stop_flag, info=info, keep=cur),
+               lambda r: self._done(r, h, keep))
 
     def _tick(self):
         el = int(time.time() - self.t0)
         self.bar.setValue(min(el, self.limit))
         left = max(self.limit - el, 0)
-        self.msg.setText(f"Đang tìm phương án tốt nhất… còn khoảng {left // 60} phút {left % 60} giây.")
+        if self.stop_flag:
+            return
+        what = "tối ưu lại (giữ các tiết đã ghim)" if self.keep else "xếp"
+        if self.info.get("n"):
+            self.msg.setText(f"✓ Đã có thời khóa biểu dùng được, đang cải thiện tiếp (lần thứ {self.info['n']}).<br>"
+                             f"Còn tối đa {left // 60} phút {left % 60} giây – không muốn chờ thì bấm "
+                             f"<b>Dừng và lấy kết quả</b>.")
+        else:
+            self.msg.setText(f"Đang {what}: tìm phương án đầu tiên… ({el} giây)")
 
     def stop(self):
         self.stop_flag = True
         self.msg.setText("Đang dừng, chờ vài giây…")
 
-    def _done(self, r, h):
+    def _done(self, r, h, keep=False):
         self.timer.stop()
         self.btn.setEnabled(True)
         self.btn_stop.setVisible(False)
@@ -752,14 +852,37 @@ class SolvePage(QWidget):
             QMessageBox.critical(self, APP, r["error"][-800:])
             return
         if not r.get("lessons"):
-            self.msg.setText("✗ Không tìm được thời khóa biểu thỏa mãn các điều kiện bắt buộc. "
-                             "Hãy thử mức 'Rất tốt', hoặc xem lại Bước 4.")
+            if keep:
+                self.msg.setText("✗ Không tối ưu lại được khi giữ nguyên các tiết đã ghim (TKB cũ vẫn còn nguyên). "
+                                 "Hãy bỏ ghim bớt ở Bước 6 rồi thử lại.")
+                QMessageBox.warning(self, APP, "Không tối ưu lại được khi giữ nguyên các tiết đã ghim.\n\n"
+                                               "Có thể một tiết ghim đang phạm quy định (xem «Điểm chưa tối ưu» ở Bước 6).\n"
+                                               "Hãy bỏ ghim bớt rồi thử lại. Thời khóa biểu cũ vẫn còn nguyên.")
+                self.win.go(5)
+            else:
+                self.msg.setText("✗ Không tìm được thời khóa biểu thỏa mãn các điều kiện bắt buộc. "
+                                 "Hãy thử mức 'Rất tốt', hoặc xem lại Bước 4.")
             return
         r["input_hash"] = h
+        r.pop("history", None)
+        old = (self.win.p.get("result") or {}).get("lessons")
+        if old:
+            self.win.backup_current("truoc_xep")
         self.win.p["result"] = r
-        self.win.undo.clear()
+        if keep and old:
+            self.win.undo.append(old)          # Ctrl+Z quay về TKB trước khi tối ưu lại
+        else:
+            self.win.undo.clear()
         ev = solver.evaluate(self.win.p, r["lessons"])
-        self.msg.setText(f"✓ Xếp xong sau {r['seconds']:.0f} giây. Còn {len(ev['issues'])} điểm chưa tối ưu (xem ở bước 6).")
+        why = " (tự dừng sớm vì kết quả không còn cải thiện)" if r.get("early_stop") else ""
+        self.msg.setText(f"✓ {'Tối ưu lại' if keep else 'Xếp'} xong sau {r['seconds']:.0f} giây{why}. "
+                         f"Còn {len(ev['issues'])} điểm chưa tối ưu (xem ở bước 6).")
+        lost = r.pop("lost_pins", None) or []
+        if lost:
+            QMessageBox.warning(self, APP, f"Có {len(lost)} tiết ghim không giữ được vì phạm quy định bắt buộc "
+                                           "(VD làm lớp có tiết trống giữa buổi, hoặc sai quy định tiết đôi):\n\n• "
+                                           + "\n• ".join(lost[:10]) + ("\n…" if len(lost) > 10 else "") +
+                                           "\n\nCác tiết này đã được xếp vào chỗ hợp lệ. Bấm Hoàn tác nếu muốn quay lại như cũ.")
         self.win.changed()
         self.win.go(5)
 
@@ -790,6 +913,12 @@ class Grid(QTableWidget):
         if not idx.isValid():
             return
         rc = (idx.row(), idx.column())
+        if e.button() == Qt.RightButton:           # chuột phải: ghim / bỏ ghim tiết
+            li = self.cells.get(rc, (None, None))[1]
+            self.clear_pick()
+            if li is not None:
+                self.page.toggle_pin(li)
+            return
         if self.picked is not None:
             if rc in self.valid and self.valid[rc] == "":
                 self._apply(rc)
@@ -874,7 +1003,8 @@ class Grid(QTableWidget):
 
 
 class ViewPage(QWidget):
-    HINT = "Bấm vào một tiết để đổi chỗ (hoặc kéo thả). Ctrl+Z để hoàn tác."
+    HINT = ("Bấm vào một tiết rồi bấm ô xanh để đổi chỗ (hoặc kéo thả). Tiết đã chỉnh được ghim 📌; "
+            "chuột phải vào tiết để ghim/bỏ ghim. Ctrl+Z để hoàn tác.")
 
     def __init__(self, win):
         super().__init__()
@@ -917,7 +1047,7 @@ class ViewPage(QWidget):
         rv.setContentsMargins(6, 0, 0, 0)
         hh = QHBoxLayout()
         self.title = QLabel()
-        self.title.setStyleSheet("font-size:20px; font-weight:700")
+        self.title.setStyleSheet(f"font-size:20px; font-weight:700; color:{INK}")
         hh.addWidget(self.title)
         hh.addStretch()
         self.btn_one = _btn("⬇  Xuất file của người này", self.export_one, "primary")
@@ -925,14 +1055,25 @@ class ViewPage(QWidget):
         rv.addLayout(hh)
         self.info = QLabel()
         self.info.setWordWrap(True)
-        self.info.setStyleSheet("font-size:14px; color:#334")
+        self.info.setStyleSheet(f"font-size:14px; color:{INK}")
         rv.addWidget(self.info)
         self.grid = Grid(self)
         self.grid.moved.connect(self.win.move_lesson)
         rv.addWidget(self.grid, 3)
         self.hint = QLabel(self.HINT)
         self.hint.setObjectName("hint")
+        self.hint.setWordWrap(True)
         rv.addWidget(self.hint)
+        ro = QHBoxLayout()
+        self.pin_lbl = QLabel()
+        ro.addWidget(self.pin_lbl)
+        ro.addStretch()
+        self.btn_unpin = _btn("Bỏ ghim tất cả", self.unpin_all)
+        ro.addWidget(self.btn_unpin)
+        ro.addWidget(_btn("✨  Tối ưu lại (giữ tiết đã ghim)", self.reoptimize, "primary",
+                          tip="Giữ nguyên các tiết có 📌, phần mềm xếp lại các tiết còn lại cho hợp lý nhất.\n"
+                              "Không ưng thì bấm Hoàn tác để quay về như cũ."))
+        rv.addLayout(ro)
         rv.addWidget(QLabel("Điểm chưa tối ưu:"))
         self.issues = QListWidget()
         self.issues.setMaximumHeight(130)
@@ -959,7 +1100,8 @@ class ViewPage(QWidget):
             self.btn_one.setText("⬇  Xuất TKB của thầy/cô này")
             for t in p["teachers"]:
                 st = (self.ev or {}).get("stats", {}).get(t["name"], {})
-                it = QListWidgetItem(f"{t['name']}\n   {', '.join(t.get('subjects') or [])[:28]} · {st.get('periods', 0)} tiết")
+                sub = ", ".join(t.get("subjects") or [])[:28]
+                it = QListWidgetItem(f"{t['name']}\n   {sub + ' · ' if sub else ''}{st.get('periods', 0)} tiết")
                 it.setData(Qt.UserRole, t["name"])
                 self.names.addItem(it)
         else:
@@ -999,7 +1141,8 @@ class ViewPage(QWidget):
         g.setHorizontalHeaderLabels([f"Thứ {d}" for d in days])
         g.setVerticalHeaderLabels([f"{SHIFT_NAMES[sh]} {q}" for sh in ("S", "C") for q in range(1, P + 1)])
         g.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
-        g.verticalHeader().setDefaultSectionSize(40)
+        g.verticalHeader().setMinimumSectionSize(34)
+        g.verticalHeader().setSectionResizeMode(QHeaderView.Stretch)
         g.cells, g.base_bg = {}, {}
         self.issues.clear()
         name = self.current()
@@ -1024,9 +1167,11 @@ class ViewPage(QWidget):
                 v = grid.get(k)
                 it = QTableWidgetItem()
                 it.setTextAlignment(Qt.AlignCenter)
+                it.setForeground(QBrush(QColor(INK)))
                 if v:
                     sub = v[1] if is_t else model.short_name(v[1]) if v[1] else ""
-                    it.setText(f"{v[0]}\n{sub}" if sub else v[0])
+                    pin = "📌 " if k in idx_of and lessons[idx_of[k]].get("pin") else ""
+                    it.setText(f"{pin}{v[0]}\n{sub}" if sub else pin + v[0])
                     it.setBackground(QBrush(QColor(SUBJECT_COLORS[sidx[v[0]] % len(SUBJECT_COLORS)] if v[0] in sidx else FIXED_COLOR)))
                 g.setItem(ri, ci, it)
                 g.base_bg[(ri, ci)] = it.background()
@@ -1057,6 +1202,35 @@ class ViewPage(QWidget):
         if not self.issues.count():
             self.issues.addItem("Không có ✓")
         self.hint.setText(self.HINT)
+        npin = sum(1 for L in lessons if L.get("pin"))
+        self.pin_lbl.setText(f"📌 Đang ghim {npin} tiết (toàn trường)" if npin else "Chưa ghim tiết nào")
+        self.btn_unpin.setEnabled(bool(npin))
+
+    def _lessons(self):
+        return (self.win.p.get("result") or {}).get("lessons") or []
+
+    def toggle_pin(self, i):
+        lessons = self._lessons()
+        self.win.undo.append(copy.deepcopy(lessons))
+        if lessons[i].pop("pin", None) is None:
+            lessons[i]["pin"] = True
+        self.win.changed()
+        self.show()
+
+    def unpin_all(self):
+        lessons = self._lessons()
+        self.win.undo.append(copy.deepcopy(lessons))
+        for L in lessons:
+            L.pop("pin", None)
+        self.win.changed()
+        self.show()
+
+    def reoptimize(self):
+        if not self._lessons():
+            QMessageBox.information(self, APP, "Chưa có thời khóa biểu. Hãy xếp ở Bước 5.")
+            return
+        self.win.go(4)
+        self.win.pages[4].run(keep=True)
 
     def export_one(self):
         name = self.current()
@@ -1077,6 +1251,9 @@ class MainWindow(QMainWindow):
         self.p = model.empty_project()
         self.path = None
         self.undo = []
+        self.last_snapshot = time.time()
+        self.snapshot_hash = ""
+        self.save_failed = False
         self.resize(1320, 860)
         central = QWidget()
         h = QHBoxLayout(central)
@@ -1119,6 +1296,9 @@ class MainWindow(QMainWindow):
         m = self.menuBar().addMenu("&Tệp")
         for text, slot, key in [("Dự án mới", self.new, QKeySequence.New), ("Mở…", self.open, QKeySequence.Open),
                                 ("Lưu", self.save, QKeySequence.Save), ("Lưu thành…", self.save_as, QKeySequence.SaveAs),
+                                (None, None, None),
+                                ("Khôi phục bản sao lưu…", self.restore, None),
+                                ("Mở thư mục sao lưu", self.open_backups, None),
                                 (None, None, None), ("Thoát", self.close, QKeySequence.Quit)]:
             if text is None:
                 m.addSeparator()
@@ -1192,11 +1372,66 @@ class MainWindow(QMainWindow):
             if self.path:
                 model.save(self.p, self.path)
             self.saved_lbl.setText(f"Đã tự lưu lúc {time.strftime('%H:%M')}")
+            self.save_failed = False
+            if time.time() - self.last_snapshot > SNAPSHOT_MINUTES * 60:      # bản sao lưu định kỳ
+                self.last_snapshot = time.time()
+                h = input_hash(self.p) + str(len(self.undo))
+                if h != self.snapshot_hash:
+                    self.snapshot_hash = h
+                    backup_file(AUTOSAVE, "dinh_ky")
         except Exception as e:
-            self.saved_lbl.setText(f"Không tự lưu được: {e}")
+            self.saved_lbl.setText(f"⚠ Không tự lưu được: {e}")
+            if not self.save_failed:            # báo rõ một lần, không để người dùng làm tiếp mà không biết
+                self.save_failed = True
+                QMessageBox.warning(self, APP, f"Không tự lưu được công việc:\n{e}\n\n"
+                                               "Kiểm tra ổ đĩa còn trống không, rồi dùng Tệp → Lưu thành… để lưu sang chỗ khác.")
+
+    def backup_current(self, tag="dang_lam"):
+        """Gọi trước mỗi thao tác thay thế dữ liệu đang có: cất một bản vào thư mục sao_luu."""
+        if not self.p["teachers"]:
+            return
+        try:
+            DOCS.mkdir(parents=True, exist_ok=True)
+            model.save(self.p, str(AUTOSAVE))
+        except Exception:
+            return
+        backup_file(AUTOSAVE, tag)
+        self.last_snapshot = time.time()
+
+    def open_backups(self):
+        backup_dir().mkdir(parents=True, exist_ok=True)
+        _open_file(str(backup_dir()))
+
+    def restore(self):
+        """Tệp → Khôi phục bản sao lưu…: chọn một bản theo ngày giờ để mở lại."""
+        items = list_backups()
+        if not items:
+            QMessageBox.information(self, APP, "Chưa có bản sao lưu nào.")
+            return
+        d = QDialog(self)
+        d.setWindowTitle("Khôi phục bản sao lưu")
+        d.resize(560, 460)
+        v = QVBoxLayout(d)
+        v.addWidget(_hint("Chọn một bản rồi bấm Khôi phục. Công việc đang làm cũng được cất thành một bản sao lưu, "
+                          "nên luôn quay lại được."))
+        lst = QListWidget()
+        lst.addItems([label for _, label in items])
+        lst.setCurrentRow(0)
+        lst.itemDoubleClicked.connect(lambda *_: d.accept())
+        v.addWidget(lst, 1)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.button(QDialogButtonBox.Ok).setText("Khôi phục")
+        bb.button(QDialogButtonBox.Cancel).setText("Huỷ")
+        bb.accepted.connect(d.accept)
+        bb.rejected.connect(d.reject)
+        v.addWidget(bb)
+        if d.exec() == QDialog.Accepted and lst.currentRow() >= 0:
+            self.open_path(str(items[lst.currentRow()][0]), as_copy=True)
 
     def new(self):
-        if QMessageBox.question(self, APP, "Bắt đầu dự án mới? Dự án hiện tại vẫn còn trong file tự lưu.") == QMessageBox.Yes:
+        if QMessageBox.question(self, APP, "Bắt đầu dự án mới?\nDự án hiện tại được cất một bản trong thư mục sao lưu "
+                                           "(Tệp → Mở thư mục sao lưu).") == QMessageBox.Yes:
+            self.backup_current()
             self.p = model.empty_project()
             self.path = None
             self.undo = []
@@ -1208,15 +1443,24 @@ class MainWindow(QMainWindow):
         if path:
             self.open_path(path)
 
-    def open_path(self, path):
+    def open_path(self, path, as_copy=False):
+        """as_copy=True: mở nội dung nhưng không gắn với file đó (dùng khi khôi phục bản sao lưu)."""
         try:
             p = model.load(path)
+            if not isinstance(p, dict) or not isinstance(p.get("teachers"), list):
+                raise ValueError("file không đúng định dạng dự án TKB")
         except Exception as e:
-            QMessageBox.critical(self, APP, f"Không mở được file:\n{e}")
-            return
-        self.path = path if path != str(AUTOSAVE) else None
+            QMessageBox.critical(self, APP, f"Không mở được file (có thể file bị hỏng):\n{e}\n\n"
+                                            "Có thể lấy lại bản cũ ở menu Tệp → Khôi phục bản sao lưu…")
+            return False
+        self.backup_current()
+        as_copy = as_copy or path == str(AUTOSAVE)
+        if not as_copy:
+            backup_file(path, "ban_goc")       # file này sẽ được tự lưu đè khi làm việc: giữ lại bản gốc
+        self.path = None if as_copy else path
         self.set_project(p)
         self.go(5 if (p.get("result") or {}).get("lessons") else 1 if p["teachers"] else 0)
+        return True
 
     def save(self):
         if not self.path:
@@ -1235,7 +1479,20 @@ class MainWindow(QMainWindow):
         self.path = path
         return self.save()
 
+    def _running(self):
+        return any(getattr(pg, "_bg", None) for pg in self.pages)
+
     def closeEvent(self, e):
+        if self._running():
+            if QMessageBox.question(self, APP, "Phần mềm đang xếp lịch / chia phân công.\n"
+                                               "Dừng lại và thoát? (Kết quả tốt nhất đến lúc này vẫn được lưu.)") != QMessageBox.Yes:
+                e.ignore()
+                return
+            self.pages[4].stop_flag = True
+            self.hide()
+            while self._running():                 # chờ luồng nền dừng hẳn rồi mới thoát, tránh treo/văng
+                QApplication.processEvents()
+                time.sleep(0.05)
         self.autosave()
         e.accept()
 
@@ -1245,8 +1502,10 @@ class MainWindow(QMainWindow):
         self.undo.append(copy.deepcopy(lessons))
         old = (lessons[i]["day"], lessons[i]["shift"], lessons[i]["period"])
         lessons[i]["day"], lessons[i]["shift"], lessons[i]["period"] = k
+        lessons[i]["pin"] = True                   # tiết chỉnh tay được ghim: «Tối ưu lại» sẽ giữ nguyên chỗ
         if j is not None:
             lessons[j]["day"], lessons[j]["shift"], lessons[j]["period"] = old
+            lessons[j]["pin"] = True
         self.changed()
         pg = self.pages[5]
         pg.ev = solver.evaluate(self.p, lessons)
@@ -1322,13 +1581,49 @@ def _open_file(path):
 def main():
     app = QApplication(sys.argv)
     app.setApplicationName(APP)
-    app.setStyle("Fusion")
-    app.setStyleSheet(STYLE)
+    apply_theme(app)
     w = MainWindow()
     w.show()
+    busy = [False]
+
+    def on_crash(et, ev, tb):
+        """Lỗi ngoài ý muốn: ghi nhật ký, cất ngay một bản công việc, báo cho người dùng thay vì im lặng."""
+        txt = "".join(traceback.format_exception(et, ev, tb))
+        sys.__stderr__ and sys.__stderr__.write(txt)
+        if busy[0]:
+            return
+        busy[0] = True
+        try:
+            DOCS.mkdir(parents=True, exist_ok=True)
+            with open(DOCS / "loi.log", "a", encoding="utf-8") as f:
+                f.write(f"\n===== {time.strftime('%Y-%m-%d %H:%M:%S')}\n{txt}")
+            w.backup_current("khan_cap")
+            QMessageBox.critical(w, APP, "Phần mềm vừa gặp một lỗi ngoài ý muốn.\nCông việc của bạn đã được cất một bản "
+                                         "(Tệp → Khôi phục bản sao lưu…). Bạn có thể làm tiếp; nếu thấy bất thường hãy "
+                                         "đóng rồi mở lại phần mềm.\n\n" + txt[-500:])
+        except Exception:
+            pass
+        finally:
+            busy[0] = False
+    sys.excepthook = on_crash
+
     if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
         w.open_path(sys.argv[1])
     elif AUTOSAVE.exists():
-        if QMessageBox.question(w, APP, "Tiếp tục công việc lần trước?") == QMessageBox.Yes:
+        try:
+            model.load(str(AUTOSAVE))
+            ok = True
+        except Exception:
+            ok = False
+        if not ok:                                  # file tự lưu hỏng: cất sang một bên, mời mở bản sao lưu gần nhất
+            backup_file(AUTOSAVE, "hong")
+            AUTOSAVE.unlink()
+            if list_backups() and QMessageBox.question(
+                    w, APP, "File tự lưu lần trước bị hỏng, không mở được.\nMở bản sao lưu gần nhất "
+                            f"({list_backups()[0][1]})?") == QMessageBox.Yes:
+                w.open_path(str(list_backups()[0][0]), as_copy=True)
+        elif QMessageBox.question(w, APP, "Tiếp tục công việc lần trước?") == QMessageBox.Yes:
             w.open_path(str(AUTOSAVE))
+        else:
+            backup_file(AUTOSAVE, "lan_truoc")     # không tiếp tục nhưng vẫn giữ lại, phòng khi cần
     sys.exit(app.exec())

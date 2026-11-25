@@ -1,13 +1,15 @@
 """Kiểm tra dữ liệu, xếp TKB bằng OR-Tools CP-SAT, đánh giá nguyện vọng."""
 from __future__ import annotations
 
+import os
+import re
 import threading
 import time
 from collections import defaultdict
 
 from ortools.sat.python import cp_model
 
-from .model import (PREF_LABELS, WEIGHTS, SHIFT_NAMES, all_classes, days_list, effective_prefs,
+from .model import (PREF_LABELS, WEIGHTS, SHIFT_NAMES, all_classes, day_cap, days_list, effective_prefs,
                     other_shift, target_days)
 
 
@@ -85,7 +87,7 @@ def check(p: dict):
     ctx = Ctx(p)
     names = [c for c, _, _ in ctx.classes]
     if not names:
-        errs.append("Chưa có lớp nào. Vào tab 'Trường & lớp' để nhập số lớp.")
+        errs.append("Chưa có lớp nào. Hãy đưa file vào ở Bước 1 (hoặc Bước 4 → Chỉnh nâng cao để nhập lớp).")
         return errs, warns
     dup = {c for c in names if names.count(c) > 1}
     if dup:
@@ -158,7 +160,7 @@ def check(p: dict):
                         f"(theo số tiết tối đa mỗi buổi, đã trừ chào cờ/sinh hoạt và ngày học ít tiết).")
         if main < need:
             errs.append(f"Lớp {c}: chỉ có {main} tiết buổi chính, không đủ để mỗi buổi học đủ số tiết tối thiểu "
-                        f"(cần {need}). Giảm 'buổi chính học ít nhất' ở tab 1.")
+                        f"(cần {need}). Giảm 'buổi chính học ít nhất' ở Bước 4 → Chỉnh nâng cao.")
         ntrai = sum(1 for dd in ctx.days if ctx.day_rule(dd)[2])
         if trai > ntrai * maxt:
             errs.append(f"Lớp {c}: {trai} tiết trái buổi, vượt {ntrai} buổi × {maxt} tiết.")
@@ -245,22 +247,20 @@ def _add(m, ct):
     m.Add(ct)
 
 
-class _Progress(cp_model.CpSolverSolutionCallback):
-    def __init__(self, cb, stop):
-        super().__init__()
-        self.cb, self.stop, self.t0, self.n = cb, stop, time.time(), 0
-
-    def on_solution_callback(self):
-        self.n += 1
-        if self.cb:
-            self.cb(f"Đã tìm được phương án {self.n} – điểm phạt {int(self.ObjectiveValue())} "
-                    f"({time.time() - self.t0:.0f} giây)")
-        if self.stop and self.stop():
-            self.StopSearch()
+STALL_SECONDS = 45      # tự dừng khi trong ngần này giây điểm phạt giảm chưa tới STALL_RATIO
+STALL_RATIO = 0.01
+PIN_WEIGHT = 20000      # phạt khi không giữ được 1 tiết ghim (lớn hơn mọi nguyện vọng cộng lại của vài chục GV)
+_BEST_RE = re.compile(r"^#(\d+)\s+([\d.]+)s\s+best:(-?\d+)")
 
 
-def solve(p: dict, log=None, stop=None) -> dict:
-    """Xếp TKB. Trả về dict kết quả (status, lessons, ...)."""
+def _lkey(L: dict):
+    return (L["class"], L["subject"], L["day"], L["period"])
+
+
+def solve(p: dict, log=None, stop=None, info=None, keep=None) -> dict:
+    """Xếp TKB. Trả về dict kết quả (status, lessons, ...).
+    info: dict được cập nhật trong lúc chạy {"n": số phương án, "best": điểm phạt, "t": giây} để giao diện hiển thị.
+    keep: TKB hiện có (list tiết) -> dùng làm điểm xuất phát; tiết nào có "pin" thì giữ nguyên chỗ."""
     ctx = Ctx(p)
     m = cp_model.CpModel()
     D, P, days, periods = len(ctx.days), ctx.P, ctx.days, ctx.periods
@@ -391,7 +391,15 @@ def solve(p: dict, log=None, stop=None) -> dict:
         if not any(t_occ[(t, d, sh, q)] for d in days for sh in shifts for q in periods):
             continue
         taught = {}
+        cap = day_cap(t_load.get(t, 0), D)
         for d in days:
+            # không dồn quá nhiều tiết vào một ngày (tính cả 2 buổi); vượt càng nhiều phạt càng nặng
+            dl = sum(v for sh in shifts for q in periods for v in t_occ[(t, d, sh, q)]) \
+                + sum(1 for (dd, _, _) in tf if dd == d)
+            for extra_cap in (0, 1):
+                ov = m.NewIntVar(0, 2 * P, "")
+                m.Add(ov >= dl - cap - extra_cap)
+                obj.append((W("day_load"), ov))
             for sh in shifts:
                 ys = [sum(t_occ[(t, d, sh, q)]) for q in periods]
                 for e in ys:
@@ -466,14 +474,41 @@ def solve(p: dict, log=None, stop=None) -> dict:
             m.Add(sum(vs) + miss >= 1)
             obj.append((W("gvcn_days"), miss))
 
+    # xếp lại từ TKB đang có: các tiết đã ghim được giữ nguyên chỗ, các tiết khác lấy làm điểm xuất phát.
+    # Ghim là ràng buộc "gần như bắt buộc" (phạt rất nặng) chứ không cứng tuyệt đối: nếu một tiết ghim phạm quy định
+    # bắt buộc (VD tạo tiết trống giữa buổi học của lớp) thì vẫn xếp được, và báo lại tiết nào không giữ được.
+    want_pins = set()
+    if keep:
+        cur = {_lkey(L) for L in keep}
+        for k, v in x.items():
+            m.AddHint(v, 1 if k in cur else 0)
+        want_pins = {_lkey(L) for L in keep if L.get("pin")}
+        for k in want_pins:
+            if k in x:
+                obj.append((PIN_WEIGHT, 1 - x[k]))
+
     m.Minimize(sum(w * e for w, e in obj) if obj else 0)
 
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = float(p.get("time_limit", 120))
-    solver.parameters.num_search_workers = 8
+    limit = float(p.get("time_limit", 120))
+    solver.parameters.max_time_in_seconds = limit
+    solver.parameters.num_search_workers = max(1, min(8, os.cpu_count() or 4))
     if log:
         log(f"Bắt đầu xếp: {len(ctx.classes)} lớp, {len(ctx.teachers)} giáo viên, {len(x)} biến…")
-    # Không dùng callback Python (làm chậm bộ giải nhiều lần); nút Dừng được theo dõi bằng luồng riêng.
+    # Không dùng callback phương án (làm chậm bộ giải nhiều lần). Tiến độ lấy từ dòng log của bộ giải;
+    # nút Dừng và việc tự dừng khi hết cải thiện được theo dõi bằng luồng riêng.
+    hist = []               # [(giây, điểm phạt)] mỗi lần có phương án tốt hơn
+    early = [False]
+
+    def on_log(line):
+        mm = _BEST_RE.match(line)
+        if mm:
+            hist.append((float(mm.group(2)), int(mm.group(3))))
+            if info is not None:
+                info.update(n=len(hist), best=hist[-1][1], t=hist[-1][0])
+    solver.parameters.log_search_progress = True
+    solver.parameters.log_to_stdout = False
+    solver.log_callback = on_log
     done = threading.Event()
 
     def watch():
@@ -481,21 +516,32 @@ def solve(p: dict, log=None, stop=None) -> dict:
             if stop and stop():
                 solver.StopSearch()
                 return
-    threading.Thread(target=watch, daemon=True).start()
+            now = time.time() - t0
+            old = [b for (ts, b) in list(hist) if ts <= now - STALL_SECONDS]
+            if old and old[-1] - hist[-1][1] <= STALL_RATIO * max(hist[-1][1], 1):
+                early[0] = True
+                solver.StopSearch()
+                return
     t0 = time.time()
+    threading.Thread(target=watch, daemon=True).start()
     try:
         st = solver.Solve(m)
     finally:
         done.set()
     status = {cp_model.OPTIMAL: "optimal", cp_model.FEASIBLE: "feasible",
               cp_model.INFEASIBLE: "infeasible"}.get(st, "unknown")
-    out = {"status": status, "seconds": round(time.time() - t0, 1), "lessons": []}
+    out = {"status": status, "seconds": round(time.time() - t0, 1), "lessons": [],
+           "early_stop": early[0], "lost_pins": [], "history": hist[-200:]}
     if st in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         for (c, s, d, q), v in x.items():
             if solver.Value(v):
                 t, sh = meta[(c, s, d, q)]
-                out["lessons"].append({"class": c, "subject": s, "teacher": t or "",
-                                       "day": d, "shift": sh, "period": q})
+                L = {"class": c, "subject": s, "teacher": t or "", "day": d, "shift": sh, "period": q}
+                if (c, s, d, q) in want_pins:
+                    L["pin"] = True
+                out["lessons"].append(L)
+        held = {_lkey(L) for L in out["lessons"] if L.get("pin")}
+        out["lost_pins"] = [f"{s} lớp {c} – {_d(d)} tiết {q}" for (c, s, d, q) in sorted(want_pins - held)]
         out["objective"] = int(solver.ObjectiveValue())
     return out
 
@@ -557,6 +603,11 @@ def evaluate(p: dict, lessons: list) -> dict:
                     issues.append((t, "no_last_c", f"{where}: dạy tiết {P}"))
             if (d, "S", P) in occ and (d, "C", 1) in occ:
                 issues.append((t, "s5c1", f"{_d(d)}: sáng tiết {P}, chiều tiết 1"))
+        cap = day_cap(len(lesson_slots), len(days))
+        for d in days:
+            n = sum(1 for (dd, _, _) in occ if dd == d)
+            if n > cap:
+                issues.append((t, "day_load", f"{_d(d)}: {n} tiết trong ngày (vừa phải: tối đa {cap})"))
         ndays = sum(1 for d in days if any((d, sh, q) in occ for sh in ("S", "C") for q in range(1, P + 1)))
         tg = target_days(tt, len(lesson_slots), len(days), bool(tt.get("gvcn")))
         if lesson_slots and ndays > tg:

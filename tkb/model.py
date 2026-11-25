@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 
 SHIFT_NAMES = {"S": "Sáng", "C": "Chiều"}
 
@@ -13,6 +14,7 @@ PREF_LABELS = {
     "no_last_c": "Con nhỏ: tránh tiết cuối buổi chiều",
     "o_xa": "Nhà xa: hạn chế ngày dạy cả 2 buổi",
     "no_t1": "Nhà xa/con nhỏ: tránh tiết 1",
+    "day_load": "Không dồn quá nhiều tiết vào một ngày",
     "days": "Số ngày lên trường hợp lý theo số tiết",
     "s5c1": "Sáng dạy tiết 5 thì chiều không dạy tiết 1",
     "no_gap": "Hạn chế tiết trống giữa buổi",
@@ -20,8 +22,8 @@ PREF_LABELS = {
 }
 DEFAULT_PRIORITY = list(PREF_LABELS.keys())
 # Trọng số cố định (phần mềm tự tối ưu, người dùng không cần chỉnh)
-WEIGHTS = {"gvcn_days": 300, "con_nho": 120, "o_xa": 60, "days": 45, "s5c1": 30, "no_t1": 20,
-           "no_last_c": 20, "no_gap": 8, "load34": 4, "edge": 3}
+WEIGHTS = {"gvcn_days": 300, "con_nho": 120, "o_xa": 60, "day_load": 40, "days": 45, "s5c1": 30, "no_t1": 20,
+           "no_last_c": 20, "no_gap": 20, "load34": 4, "edge": 3}
 PRIORITY_WEIGHTS = [300, 120, 60, 45, 30, 20, 8, 4]
 
 DEFAULT_TEACHER_PREFS = {"con_nho": False, "o_xa": False}
@@ -45,6 +47,12 @@ def target_days(t: dict, load: int, ndays: int, is_gvcn: bool) -> int:
     if is_gvcn:
         tg = max(tg, 2)
     return max(min(tg, ndays), 1 if load else 0)
+
+
+def day_cap(load: int, ndays: int) -> int:
+    """Số tiết/ngày coi là vừa phải: trung bình mỗi ngày (làm tròn lên) + 1, ít nhất 4.
+    VD 18 tiết/5 ngày -> 5 tiết/ngày; 14 tiết -> 4 tiết/ngày. Tính cả sáng lẫn chiều và tiết chào cờ/sinh hoạt."""
+    return max(4, -(-int(load) // max(int(ndays), 1)) + 1)
 
 
 DOUBLE_MODES = {
@@ -167,8 +175,18 @@ def load(path: str) -> dict:
 
 
 def save(p: dict, path: str) -> None:
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(p, f, ensure_ascii=False, indent=1)
+    """Ghi ra file tạm rồi mới thay file thật: mất điện/treo máy giữa chừng không làm hỏng file đang có."""
+    tmp = f"{path}.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(p, f, ensure_ascii=False, indent=1)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
 
 
 def days_list(p: dict) -> list:
