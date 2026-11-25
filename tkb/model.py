@@ -8,34 +8,44 @@ SHIFT_NAMES = {"S": "Sáng", "C": "Chiều"}
 
 # Khoá nguyện vọng -> mô tả (theo thứ tự ưu tiên mặc định)
 PREF_LABELS = {
-    "gvcn_days": "GVCN có tiết dạy lớp chủ nhiệm vào các ngày quy định",
-    "con_nho": "Nuôi con nhỏ: tối đa 3 tiết/buổi",
-    "o_xa": "Ở xa: hạn chế ngày dạy cả 2 buổi",
-    "day_off": "Được nghỉ 1 ngày/tuần",
+    "gvcn_days": "GVCN có tiết dạy lớp chủ nhiệm vào thứ 2, thứ 6",
+    "con_nho": "Con nhỏ: tối đa 3 tiết/buổi",
+    "no_last_c": "Con nhỏ: tránh tiết cuối buổi chiều",
+    "o_xa": "Nhà xa: hạn chế ngày dạy cả 2 buổi",
+    "no_t1": "Nhà xa/con nhỏ: tránh tiết 1",
+    "days": "Số ngày lên trường hợp lý theo số tiết",
     "s5c1": "Sáng dạy tiết 5 thì chiều không dạy tiết 1",
-    "no_t1": "Không dạy tiết 1 (sáng/chiều)",
-    "load34": "Mỗi buổi dạy 3–4 tiết",
     "no_gap": "Hạn chế tiết trống giữa buổi",
+    "load34": "Mỗi buổi dạy 3–4 tiết",
 }
 DEFAULT_PRIORITY = list(PREF_LABELS.keys())
-PRIORITY_WEIGHTS = [200, 100, 50, 30, 20, 10, 5, 2]
+# Trọng số cố định (phần mềm tự tối ưu, người dùng không cần chỉnh)
+WEIGHTS = {"gvcn_days": 300, "con_nho": 120, "o_xa": 60, "days": 45, "s5c1": 30, "no_t1": 20,
+           "no_last_c": 20, "no_gap": 8, "load34": 4, "edge": 3}
+PRIORITY_WEIGHTS = [300, 120, 60, 45, 30, 20, 8, 4]
 
-# Cột nguyện vọng trên bảng giáo viên
-TEACHER_PREF_KEYS = ["con_nho", "o_xa", "day_off", "s5c1", "no_t1_s", "no_t1_c", "load34", "no_gap"]
-TEACHER_PREF_HEADERS = {
-    "con_nho": "Nuôi con nhỏ\n(≤3 tiết/buổi)",
-    "o_xa": "Ở xa (hạn chế\n2 buổi/ngày)",
-    "day_off": "Nghỉ 1 ngày\n/tuần",
-    "s5c1": "Sáng T5 →\nchiều nghỉ T1",
-    "no_t1_s": "Không T1\nsáng",
-    "no_t1_c": "Không T1\nchiều",
-    "load34": "3–4 tiết\n/buổi",
-    "no_gap": "Hạn chế\ntiết trống",
-}
-DEFAULT_TEACHER_PREFS = {
-    "con_nho": False, "o_xa": False, "day_off": False, "s5c1": True, "no_t1_s": False,
-    "no_t1_c": False, "load34": True, "no_gap": True,
-}
+DEFAULT_TEACHER_PREFS = {"con_nho": False, "o_xa": False}
+TEACHER_PREF_KEYS = ["o_xa", "con_nho"]
+TEACHER_PREF_HEADERS = {"o_xa": "Nhà xa", "con_nho": "Con nhỏ"}
+
+
+def effective_prefs(t: dict) -> dict:
+    """Từ 2 ô tick (con nhỏ, nhà xa) suy ra các quy tắc áp dụng cho GV."""
+    pr = t.get("prefs", {})
+    cn, ox = bool(pr.get("con_nho")), bool(pr.get("o_xa"))
+    return {"con_nho": cn, "o_xa": ox, "no_t1_s": cn or ox, "no_t1_c": ox, "no_last_c": cn,
+            "s5c1": True, "load34": True, "no_gap": True, "days": True}
+
+
+def target_days(t: dict, load: int, ndays: int, is_gvcn: bool) -> int:
+    """Số ngày lên trường hợp lý: số tiết ÷ 4 (nhà xa ÷5, con nhỏ ÷3), làm tròn lên."""
+    pr = t.get("prefs", {})
+    k = 3 if pr.get("con_nho") else (5 if pr.get("o_xa") else 4)
+    tg = -(-int(load) // k) if load else 0
+    if is_gvcn:
+        tg = max(tg, 2)
+    return max(min(tg, ndays), 1 if load else 0)
+
 
 DOUBLE_MODES = {
     "khong": "Mỗi ngày tối đa 1 tiết",
@@ -131,9 +141,8 @@ def normalize(p: dict) -> dict:
         if k not in p:
             p[k] = copy.deepcopy(v)
     for t in p["teachers"]:
-        prefs = dict(DEFAULT_TEACHER_PREFS)
-        prefs.update(t.get("prefs", {}))
-        t["prefs"] = prefs
+        old = t.get("prefs", {})
+        t["prefs"] = {"con_nho": bool(old.get("con_nho")), "o_xa": bool(old.get("o_xa"))}
         t.setdefault("gvcn", "")
         t.setdefault("busy", [])
     for s in p["subjects"]:

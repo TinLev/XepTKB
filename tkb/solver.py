@@ -1,13 +1,14 @@
 """Kiểm tra dữ liệu, xếp TKB bằng OR-Tools CP-SAT, đánh giá nguyện vọng."""
 from __future__ import annotations
 
+import threading
 import time
 from collections import defaultdict
 
 from ortools.sat.python import cp_model
 
-from .model import (PREF_LABELS, PRIORITY_WEIGHTS, SHIFT_NAMES, all_classes,
-                    days_list, other_shift)
+from .model import (PREF_LABELS, WEIGHTS, SHIFT_NAMES, all_classes, days_list, effective_prefs,
+                    other_shift, target_days)
 
 
 # ------------------------------------------------------------------ chuẩn bị
@@ -264,11 +265,8 @@ def solve(p: dict, log=None, stop=None) -> dict:
     m = cp_model.CpModel()
     D, P, days, periods = len(ctx.days), ctx.P, ctx.days, ctx.periods
     shifts = ("S", "C")
-    rank = {k: i for i, k in enumerate(p.get("priority") or list(PREF_LABELS))}
-
     def W(key):
-        i = rank.get(key, len(PRIORITY_WEIGHTS) - 1)
-        return PRIORITY_WEIGHTS[min(i, len(PRIORITY_WEIGHTS) - 1)]
+        return WEIGHTS.get(key, 1)
 
     x = {}  # (c, s, d, p) -> var
     cls_occ = defaultdict(list)    # (c, d, sh, p)
@@ -383,8 +381,12 @@ def solve(p: dict, log=None, stop=None) -> dict:
         m.Add(sum(vs) <= caps.get(r, 1))
 
     # giáo viên
+    t_load = defaultdict(int)
+    for c, s_, t_, n, sh in ctx.groups():
+        if t_:
+            t_load[t_] += n
     for t, tt in ctx.teachers.items():
-        prefs = tt.get("prefs", {})
+        prefs = effective_prefs(tt)
         tf = t_fixed.get(t, {})
         if not any(t_occ[(t, d, sh, q)] for d in days for sh in shifts for q in periods):
             continue
@@ -415,6 +417,8 @@ def solve(p: dict, log=None, stop=None) -> dict:
                     obj.append((W("no_t1"), ys[0]))
                 if prefs.get("no_t1_c") and sh == "C":
                     obj.append((W("no_t1"), ys[0]))
+                if prefs.get("no_last_c") and sh == "C":
+                    obj.append((W("no_last_c"), ys[P - 1]))
                 if prefs.get("no_gap"):
                     for b in range(1, P - 1):
                         h = m.NewBoolVar("")
@@ -428,16 +432,23 @@ def solve(p: dict, log=None, stop=None) -> dict:
                 b = m.NewBoolVar("")
                 m.Add(b >= s5 + c1 - 1)
                 obj.append((W("s5c1"), b))
-        if prefs.get("day_off"):
-            dts = []
-            for d in days:
-                dt = m.NewBoolVar("")
-                m.Add(dt >= taught[(d, "S")])
-                m.Add(dt >= taught[(d, "C")])
-                dts.append(dt)
-            miss = m.NewBoolVar("")
-            m.Add(sum(dts) <= D - 1 + miss)
-            obj.append((W("day_off"), miss))
+        # số ngày lên trường hợp lý theo số tiết
+        dts = []
+        for d in days:
+            dt = m.NewBoolVar("")
+            m.Add(dt >= taught[(d, "S")])
+            m.Add(dt >= taught[(d, "C")])
+            dts.append(dt)
+        tg = target_days(tt, t_load.get(t, 0), D, bool(tt.get("gvcn")))
+        extra = m.NewIntVar(0, D, "")
+        m.Add(extra >= sum(dts) - tg)
+        obj.append((W("days"), extra))
+        # chia đều tiết 1 và tiết cuối
+        for q in (1, P):
+            cnt = sum(v for d in days for sh in shifts for v in t_occ[(t, d, sh, q)])
+            ex = m.NewIntVar(0, 2 * D, "")
+            m.Add(ex >= cnt - 2)
+            obj.append((W("edge"), ex))
         if prefs.get("o_xa"):
             for d in days:
                 both = m.NewBoolVar("")
@@ -462,9 +473,20 @@ def solve(p: dict, log=None, stop=None) -> dict:
     solver.parameters.num_search_workers = 8
     if log:
         log(f"Bắt đầu xếp: {len(ctx.classes)} lớp, {len(ctx.teachers)} giáo viên, {len(x)} biến…")
-    cb = _Progress(log, stop)
+    # Không dùng callback Python (làm chậm bộ giải nhiều lần); nút Dừng được theo dõi bằng luồng riêng.
+    done = threading.Event()
+
+    def watch():
+        while not done.wait(0.3):
+            if stop and stop():
+                solver.StopSearch()
+                return
+    threading.Thread(target=watch, daemon=True).start()
     t0 = time.time()
-    st = solver.Solve(m, cb)
+    try:
+        st = solver.Solve(m)
+    finally:
+        done.set()
     status = {cp_model.OPTIMAL: "optimal", cp_model.FEASIBLE: "feasible",
               cp_model.INFEASIBLE: "infeasible"}.get(st, "unknown")
     out = {"status": status, "seconds": round(time.time() - t0, 1), "lessons": []}
@@ -507,7 +529,7 @@ def evaluate(p: dict, lessons: list) -> dict:
     issues = []
     stats = {}
     for t, tt in ctx.teachers.items():
-        prefs = tt.get("prefs", {})
+        prefs = effective_prefs(tt)
         grid = by_t.get(t, {})
         lesson_slots = {(L["day"], L["shift"], L["period"]) for L in lessons if L["teacher"] == t}
         occ = set(grid)
@@ -526,21 +548,22 @@ def evaluate(p: dict, lessons: list) -> dict:
                 where = f"{_d(d)} {SHIFT_NAMES[sh].lower()}"
                 if prefs.get("con_nho") and n > 3:
                     issues.append((t, "con_nho", f"{where}: {n} tiết"))
-                lb = min(3, ctx.day_rule(d)[1]) if ctx.day_rule(d)[1] > 0 else 3
-                if prefs.get("load34") and (n < lb or n > 4):
-                    issues.append((t, "load34", f"{where}: {n} tiết"))
-                if prefs.get("no_gap"):
-                    gaps = (max(qs) - min(qs) + 1) - n
-                    if gaps:
-                        issues.append((t, "no_gap", f"{where}: {gaps} tiết trống"))
+                gaps = (max(qs) - min(qs) + 1) - n
+                if gaps:
+                    issues.append((t, "no_gap", f"{where}: {gaps} tiết trống"))
                 if (d, sh, 1) in lesson_slots and prefs.get("no_t1_s" if sh == "S" else "no_t1_c"):
                     issues.append((t, "no_t1", f"{where}: dạy tiết 1"))
-            if prefs.get("s5c1") and (d, "S", P) in occ and (d, "C", 1) in occ:
+                if sh == "C" and prefs.get("no_last_c") and (d, sh, P) in lesson_slots:
+                    issues.append((t, "no_last_c", f"{where}: dạy tiết {P}"))
+            if (d, "S", P) in occ and (d, "C", 1) in occ:
                 issues.append((t, "s5c1", f"{_d(d)}: sáng tiết {P}, chiều tiết 1"))
         ndays = sum(1 for d in days if any((d, sh, q) in occ for sh in ("S", "C") for q in range(1, P + 1)))
-        if prefs.get("day_off") and ndays >= len(days):
-            issues.append((t, "day_off", f"phải lên trường đủ {ndays} ngày"))
-        stats[t] = {"periods": len(lesson_slots), "sessions": sessions, "both_days": both_days, "days": ndays}
+        tg = target_days(tt, len(lesson_slots), len(days), bool(tt.get("gvcn")))
+        if lesson_slots and ndays > tg:
+            issues.append((t, "days", f"lên trường {ndays} ngày (hợp lý: {tg} ngày với {len(lesson_slots)} tiết)"))
+        stats[t] = {"periods": len(lesson_slots), "sessions": sessions, "both_days": both_days,
+                    "days": ndays, "target_days": tg,
+                    "off_days": [d for d in days if not any((d, sh, q) in occ for sh in ("S", "C") for q in range(1, P + 1))]}
     # cảnh báo lớp (sau khi sửa tay)
     class_warn = []
     by_c, _ = build_tables(p, lessons)
