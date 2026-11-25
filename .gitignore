@@ -6,3 +6,4 @@ dist/
 *.xlsx
 !mau/*.xlsx
 .DS_Store
+du_lieu_truong/

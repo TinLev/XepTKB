@@ -35,6 +35,13 @@ class Ctx:
         # tiết cố định
         self.fixed = [f for f in p["fixed"] if f["day"] in self.days and 1 <= f["period"] <= self.P]
 
+    def day_rule(self, d: int):
+        """(ít nhất, nhiều nhất) tiết buổi chính và có cho học trái buổi ngày d không."""
+        for r in self.p.get("day_rules", []):
+            if int(r["day"]) == d:
+                return int(r["min_main"]), int(r["max_main"]), bool(r.get("allow_trai", True))
+        return int(self.p["min_main_lessons"]), self.P, True
+
     def lesson_shift(self, c: str, s: str) -> str:
         ms = self.cls_shift[c]
         return other_shift(ms) if self.cls_grade[c] in self.subj[s].get("trai_grades", []) else ms
@@ -141,15 +148,17 @@ def check(p: dict):
         fx = ctx.class_fixed(c)
         main = sum(n for cc, s, t, n, sh in ctx.groups() if cc == c and sh == ms)
         trai = sum(n for cc, s, t, n, sh in ctx.groups() if cc == c and sh != ms)
-        cap = sum(P - sum(1 for (d, _, _) in fx if d == dd) for dd in ctx.days)
+        cap = sum(min(P - sum(1 for (d, _, _) in fx if d == dd), ctx.day_rule(dd)[1]) for dd in ctx.days)
+        need = sum(ctx.day_rule(dd)[0] for dd in ctx.days)
         if main > cap:
             errs.append(f"Lớp {c}: {main} tiết buổi chính nhưng chỉ có {cap} chỗ trống trong tuần "
-                        f"(mỗi buổi tối đa {P} tiết, trừ tiết chào cờ/sinh hoạt).")
-        if main < D * minm:
-            errs.append(f"Lớp {c}: chỉ có {main} tiết buổi chính, không đủ để mỗi buổi học ít nhất "
-                        f"{minm} tiết ({D} ngày × {minm} = {D * minm}). Giảm 'tối thiểu tiết buổi chính' hoặc số ngày học.")
-        if trai > D * maxt:
-            errs.append(f"Lớp {c}: {trai} tiết trái buổi, vượt {D} buổi × {maxt} tiết.")
+                        f"(theo số tiết tối đa mỗi buổi, đã trừ chào cờ/sinh hoạt và ngày học ít tiết).")
+        if main < need:
+            errs.append(f"Lớp {c}: chỉ có {main} tiết buổi chính, không đủ để mỗi buổi học đủ số tiết tối thiểu "
+                        f"(cần {need}). Giảm 'buổi chính học ít nhất' ở tab 1.")
+        ntrai = sum(1 for dd in ctx.days if ctx.day_rule(dd)[2])
+        if trai > ntrai * maxt:
+            errs.append(f"Lớp {c}: {trai} tiết trái buổi, vượt {ntrai} buổi × {maxt} tiết.")
 
     sh_load = defaultdict(int)
     has_trai = set()
@@ -178,7 +187,9 @@ def check(p: dict):
         def avail(d, sh):
             if f"{d}{sh}" in busy:
                 return 0
-            return P if (t, sh) in has_trai else P - fixed_sd[(d, sh)]
+            if (t, sh) in has_trai:
+                return P if ctx.day_rule(d)[2] else 0
+            return min(P - fixed_sd[(d, sh)], ctx.day_rule(d)[1])
         ok = False
         for off in ctx.days:
             if off in fixed_days:
@@ -266,6 +277,8 @@ def solve(p: dict, log=None, stop=None) -> dict:
             for q in periods:
                 if (d, sh, q) in cf or f"{d}{sh}" in busy or (d, sh, q) in tf:
                     continue
+                if sh != ctx.cls_shift[c] and not ctx.day_rule(d)[2]:
+                    continue
                 v = m.NewBoolVar(f"x_{c}_{s}_{d}_{q}")
                 x[(c, s, d, q)] = v
                 meta[(c, s, d, q)] = (t, sh)
@@ -316,7 +329,10 @@ def solve(p: dict, log=None, stop=None) -> dict:
                 occ.append(e)
             for i in range(P - 1):
                 _add(m, occ[i + 1] <= occ[i])
-            _add(m, sum(v for q in periods for v in cls_occ[(c, d, ms, q)]) >= minm)
+            dmin, dmax, _ = ctx.day_rule(d)
+            nmain = sum(v for q in periods for v in cls_occ[(c, d, ms, q)])
+            _add(m, nmain >= dmin)
+            _add(m, nmain <= dmax)
             # trái buổi: liền nhau, tối đa maxt tiết
             ts = other_shift(ms)
             tocc = [sum(cls_occ[(c, d, ts, q)]) for q in periods]
@@ -364,7 +380,8 @@ def solve(p: dict, log=None, stop=None) -> dict:
                 if prefs.get("load34"):
                     un = m.NewIntVar(0, 3, "")
                     ov = m.NewIntVar(0, P, "")
-                    m.Add(un >= 3 * tv - load)
+                    lb = min(3, ctx.day_rule(d)[1]) if ctx.day_rule(d)[1] > 0 else 3   # ngày học ít tiết: không đòi 3 tiết
+                    m.Add(un >= lb * tv - load)
                     m.Add(ov >= load - 4)
                     obj.append((W("load34"), un + ov))
                 if prefs.get("no_t1_s") and sh == "S":
@@ -471,7 +488,8 @@ def evaluate(p: dict, lessons: list) -> dict:
                 where = f"{_d(d)} {SHIFT_NAMES[sh].lower()}"
                 if prefs.get("con_nho") and n > 3:
                     issues.append((t, "con_nho", f"{where}: {n} tiết"))
-                if prefs.get("load34") and (n < 3 or n > 4):
+                lb = min(3, ctx.day_rule(d)[1]) if ctx.day_rule(d)[1] > 0 else 3
+                if prefs.get("load34") and (n < lb or n > 4):
                     issues.append((t, "load34", f"{where}: {n} tiết"))
                 if prefs.get("no_gap"):
                     gaps = (max(qs) - min(qs) + 1) - n

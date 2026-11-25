@@ -112,6 +112,18 @@ class SchoolTab(QWidget):
         v3.addWidget(self.grades)
         lay.addWidget(g3, 1)
 
+        g5 = QGroupBox("Ngày học đặc biệt (VD: thứ 5 buổi chính chỉ học 2 tiết). Ngày không có ở đây học bình thường.")
+        v5 = QVBoxLayout(g5)
+        self.rules = _table(["Thứ", "Buổi chính ít nhất (tiết)", "Buổi chính nhiều nhất (tiết)", "Cho học trái buổi"])
+        self.rules.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        v5.addWidget(self.rules)
+        hb5 = QHBoxLayout()
+        hb5.addWidget(_btn("+ Thêm ngày đặc biệt", lambda: self._add_rule({"day": 5, "min_main": 2, "max_main": 2, "allow_trai": True})))
+        hb5.addWidget(_btn("− Xoá dòng chọn", lambda: self.rules.removeRow(self.rules.currentRow())))
+        hb5.addStretch()
+        v5.addLayout(hb5)
+        lay.addWidget(g5, 1)
+
         g4 = QGroupBox("Tiết cố định (áp dụng cho các lớp học chính ở buổi đó)")
         v4 = QVBoxLayout(g4)
         self.fixed = _table(["Thứ", "Buổi", "Tiết", "Nội dung", "GV chủ nhiệm dự"])
@@ -123,6 +135,17 @@ class SchoolTab(QWidget):
         hb.addStretch()
         v4.addLayout(hb)
         lay.addWidget(g4, 1)
+
+    def _add_rule(self, r_):
+        r = self.rules.rowCount()
+        self.rules.insertRow(r)
+        d = QSpinBox(); d.setRange(2, 7); d.setValue(int(r_["day"])); d.setPrefix("Thứ ")
+        a = QSpinBox(); a.setRange(0, 6); a.setValue(int(r_["min_main"]))
+        b = QSpinBox(); b.setRange(0, 6); b.setValue(int(r_["max_main"]))
+        self.rules.setCellWidget(r, 0, d)
+        self.rules.setCellWidget(r, 1, a)
+        self.rules.setCellWidget(r, 2, b)
+        self.rules.setItem(r, 3, _chk(r_.get("allow_trai", True)))
 
     def _add_fixed(self, f):
         r = self.fixed.rowCount()
@@ -157,6 +180,9 @@ class SchoolTab(QWidget):
         self.fixed.setRowCount(0)
         for f in p["fixed"]:
             self._add_fixed(f)
+        self.rules.setRowCount(0)
+        for r_ in p.get("day_rules", []):
+            self._add_rule(r_)
 
     def store(self, p):
         p["school"] = self.school.text().strip(); p["year"] = self.year.text().strip()
@@ -176,6 +202,10 @@ class SchoolTab(QWidget):
                        "period": self.fixed.cellWidget(r, 2).value(), "label": lab,
                        "gvcn": self.fixed.item(r, 4).checkState() == Qt.Checked})
         p["fixed"] = fx
+        p["day_rules"] = [{"day": self.rules.cellWidget(r, 0).value(), "min_main": self.rules.cellWidget(r, 1).value(),
+                           "max_main": self.rules.cellWidget(r, 2).value(),
+                           "allow_trai": self.rules.item(r, 3).checkState() == Qt.Checked}
+                          for r in range(self.rules.rowCount())]
 
 
 # =================================================================== Tab 2

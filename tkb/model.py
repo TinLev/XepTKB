@@ -73,6 +73,8 @@ def empty_project() -> dict:
             {"name": "9", "shift": "S", "classes": []},
         ],
         "fixed": default_fixed(),
+        # ngày đặc biệt: {"day", "min_main", "max_main", "allow_trai"}
+        "day_rules": [],
         "subjects": default_subjects(),
         "teachers": [],
         "assign": [],
