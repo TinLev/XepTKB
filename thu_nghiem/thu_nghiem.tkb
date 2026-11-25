@@ -1,0 +1,5302 @@
+{
+ "version": 1,
+ "school": "TRƯỜNG THCS THỬ NGHIỆM",
+ "year": "2026 - 2027",
+ "days": 5,
+ "max_periods": 5,
+ "min_main_lessons": 4,
+ "max_trai": 3,
+ "room_tin": 1,
+ "san": 2,
+ "time_limit": 120,
+ "grades": [
+  {
+   "name": "6",
+   "shift": "C",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5"
+   ]
+  },
+  {
+   "name": "7",
+   "shift": "C",
+   "classes": [
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5"
+   ]
+  },
+  {
+   "name": "8",
+   "shift": "S",
+   "classes": [
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5"
+   ]
+  },
+  {
+   "name": "9",
+   "shift": "S",
+   "classes": [
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  }
+ ],
+ "fixed": [
+  {
+   "day": 2,
+   "shift": "S",
+   "period": 1,
+   "label": "Chào cờ",
+   "gvcn": true
+  },
+  {
+   "day": 2,
+   "shift": "C",
+   "period": 5,
+   "label": "SH dưới cờ",
+   "gvcn": true
+  },
+  {
+   "day": 6,
+   "shift": "S",
+   "period": 5,
+   "label": "SH lớp",
+   "gvcn": true
+  },
+  {
+   "day": 6,
+   "shift": "C",
+   "period": 5,
+   "label": "SH lớp",
+   "gvcn": true
+  }
+ ],
+ "subjects": [
+  {
+   "name": "Toán",
+   "periods": {
+    "6": 4,
+    "7": 4,
+    "8": 4,
+    "9": 4
+   },
+   "trai_grades": [],
+   "double": "cach",
+   "resource": ""
+  },
+  {
+   "name": "Ngữ văn",
+   "periods": {
+    "6": 4,
+    "7": 4,
+    "8": 4,
+    "9": 4
+   },
+   "trai_grades": [],
+   "double": "lien_1",
+   "resource": ""
+  },
+  {
+   "name": "Tiếng Anh",
+   "periods": {
+    "6": 3,
+    "7": 3,
+    "8": 3,
+    "9": 3
+   },
+   "trai_grades": [],
+   "double": "khong",
+   "resource": ""
+  },
+  {
+   "name": "KHTN",
+   "periods": {
+    "6": 4,
+    "7": 4,
+    "8": 4,
+    "9": 4
+   },
+   "trai_grades": [],
+   "double": "khong",
+   "resource": ""
+  },
+  {
+   "name": "Lịch sử",
+   "periods": {
+    "6": 2,
+    "7": 2,
+    "8": 2,
+    "9": 2
+   },
+   "trai_grades": [],
+   "double": "khong",
+   "resource": ""
+  },
+  {
+   "name": "Địa lí",
+   "periods": {
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1
+   },
+   "trai_grades": [],
+   "double": "khong",
+   "resource": ""
+  },
+  {
+   "name": "GDCD",
+   "periods": {
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1
+   },
+   "trai_grades": [],
+   "double": "khong",
+   "resource": ""
+  },
+  {
+   "name": "Công nghệ",
+   "periods": {
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1
+   },
+   "trai_grades": [],
+   "double": "khong",
+   "resource": ""
+  },
+  {
+   "name": "Âm nhạc",
+   "periods": {
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1
+   },
+   "trai_grades": [],
+   "double": "khong",
+   "resource": ""
+  },
+  {
+   "name": "Mĩ thuật",
+   "periods": {
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1
+   },
+   "trai_grades": [],
+   "double": "khong",
+   "resource": ""
+  },
+  {
+   "name": "Tin học",
+   "periods": {
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1
+   },
+   "trai_grades": [
+    "6",
+    "7"
+   ],
+   "double": "khong",
+   "resource": "tin"
+  },
+  {
+   "name": "Thể dục",
+   "periods": {
+    "6": 2,
+    "7": 2,
+    "8": 2,
+    "9": 2
+   },
+   "trai_grades": [
+    "6",
+    "7",
+    "8",
+    "9"
+   ],
+   "double": "khong",
+   "resource": "san"
+  },
+  {
+   "name": "HĐTN",
+   "periods": {
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1
+   },
+   "trai_grades": [
+    "6",
+    "7",
+    "8",
+    "9"
+   ],
+   "double": "khong",
+   "resource": ""
+  },
+  {
+   "name": "GDĐP",
+   "periods": {
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1
+   },
+   "trai_grades": [
+    "6",
+    "7",
+    "8",
+    "9"
+   ],
+   "double": "khong",
+   "resource": ""
+  }
+ ],
+ "teachers": [
+  {
+   "name": "Nguyễn Thị Thanh Hương",
+   "gvcn": "6A1",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Trần Văn Bình",
+   "gvcn": "7A1",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": true,
+    "no_t1_c": true,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Lê Thị Kim Oanh",
+   "gvcn": "8A1",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Phạm Quốc Việt",
+   "gvcn": "9A1",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": true,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Hoàng Thị Ngọc Lan",
+   "gvcn": "6A2",
+   "prefs": {
+    "con_nho": true,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Đỗ Thị Hồng Nhung",
+   "gvcn": "7A2",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Vũ Thị Thu Trang",
+   "gvcn": "8A2",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Ngô Văn Hải",
+   "gvcn": "9A2",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": true,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Bùi Thị Mỹ Linh",
+   "gvcn": "6A3",
+   "prefs": {
+    "con_nho": true,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": true,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Đặng Thị Phương",
+   "gvcn": "7A3",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Lý Văn Toàn",
+   "gvcn": "8A3",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": true,
+    "s5c1": true,
+    "no_t1_s": true,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Huỳnh Thị Bích",
+   "gvcn": "6A4",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Phan Văn Lộc",
+   "gvcn": "7A4",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Trương Thị Hạnh",
+   "gvcn": "8A4",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": [
+    "3C"
+   ]
+  },
+  {
+   "name": "Mai Văn Đức",
+   "gvcn": "9A3",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Dương Thị Hoa",
+   "gvcn": "6A5",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Lâm Văn Tùng",
+   "gvcn": "7A5",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Châu Thị Diễm",
+   "gvcn": "8A5",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": true,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Tạ Thị Thu",
+   "gvcn": "9A4",
+   "prefs": {
+    "con_nho": true,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Võ Văn Thành",
+   "gvcn": "",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": [
+    "4S"
+   ]
+  },
+  {
+   "name": "Kiều Thị Ánh",
+   "gvcn": "",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": [
+    "6C"
+   ]
+  },
+  {
+   "name": "Hồ Văn Nghĩa",
+   "gvcn": "",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Lưu Thị Tuyết",
+   "gvcn": "",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Quách Văn Mạnh",
+   "gvcn": "",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": false,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  },
+  {
+   "name": "Đinh Văn Khải",
+   "gvcn": "",
+   "prefs": {
+    "con_nho": false,
+    "o_xa": true,
+    "s5c1": true,
+    "no_t1_s": false,
+    "no_t1_c": false,
+    "load34": false,
+    "no_gap": true
+   },
+   "busy": []
+  }
+ ],
+ "assign": [
+  {
+   "teacher": "Nguyễn Thị Thanh Hương",
+   "subject": "Toán",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5"
+   ]
+  },
+  {
+   "teacher": "Trần Văn Bình",
+   "subject": "Toán",
+   "classes": [
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5"
+   ]
+  },
+  {
+   "teacher": "Lê Thị Kim Oanh",
+   "subject": "Toán",
+   "classes": [
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5"
+   ]
+  },
+  {
+   "teacher": "Phạm Quốc Việt",
+   "subject": "Toán",
+   "classes": [
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Hoàng Thị Ngọc Lan",
+   "subject": "Ngữ văn",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5"
+   ]
+  },
+  {
+   "teacher": "Đỗ Thị Hồng Nhung",
+   "subject": "Ngữ văn",
+   "classes": [
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5"
+   ]
+  },
+  {
+   "teacher": "Vũ Thị Thu Trang",
+   "subject": "Ngữ văn",
+   "classes": [
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5"
+   ]
+  },
+  {
+   "teacher": "Ngô Văn Hải",
+   "subject": "Ngữ văn",
+   "classes": [
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Bùi Thị Mỹ Linh",
+   "subject": "Tiếng Anh",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5",
+    "7A1"
+   ]
+  },
+  {
+   "teacher": "Đặng Thị Phương",
+   "subject": "Tiếng Anh",
+   "classes": [
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5",
+    "8A1",
+    "8A2"
+   ]
+  },
+  {
+   "teacher": "Lý Văn Toàn",
+   "subject": "Tiếng Anh",
+   "classes": [
+    "8A3",
+    "8A4",
+    "8A5",
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Huỳnh Thị Bích",
+   "subject": "KHTN",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5"
+   ]
+  },
+  {
+   "teacher": "Phan Văn Lộc",
+   "subject": "KHTN",
+   "classes": [
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5"
+   ]
+  },
+  {
+   "teacher": "Trương Thị Hạnh",
+   "subject": "KHTN",
+   "classes": [
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5"
+   ]
+  },
+  {
+   "teacher": "Mai Văn Đức",
+   "subject": "KHTN",
+   "classes": [
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Dương Thị Hoa",
+   "subject": "Lịch sử",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5",
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5"
+   ]
+  },
+  {
+   "teacher": "Lâm Văn Tùng",
+   "subject": "Lịch sử",
+   "classes": [
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5",
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Châu Thị Diễm",
+   "subject": "Địa lí",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5",
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5",
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5",
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Tạ Thị Thu",
+   "subject": "GDCD",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5",
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5",
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5",
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Võ Văn Thành",
+   "subject": "Công nghệ",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5",
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5",
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5",
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Kiều Thị Ánh",
+   "subject": "Âm nhạc",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5",
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5",
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5",
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Hồ Văn Nghĩa",
+   "subject": "Mĩ thuật",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5",
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5",
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5",
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Lưu Thị Tuyết",
+   "subject": "Tin học",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5",
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5",
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5",
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Quách Văn Mạnh",
+   "subject": "Thể dục",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5",
+    "7A1",
+    "7A2",
+    "7A3",
+    "7A4",
+    "7A5"
+   ]
+  },
+  {
+   "teacher": "Đinh Văn Khải",
+   "subject": "Thể dục",
+   "classes": [
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5",
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Lâm Văn Tùng",
+   "subject": "GDĐP",
+   "classes": [
+    "8A1",
+    "8A2",
+    "8A3",
+    "8A4",
+    "8A5",
+    "9A1",
+    "9A2",
+    "9A3",
+    "9A4"
+   ]
+  },
+  {
+   "teacher": "Dương Thị Hoa",
+   "subject": "GDĐP",
+   "classes": [
+    "6A1",
+    "6A2",
+    "6A3",
+    "6A4",
+    "6A5",
+    "7A1",
+    "7A2"
+   ]
+  },
+  {
+   "teacher": "Châu Thị Diễm",
+   "subject": "GDĐP",
+   "classes": [
+    "7A3",
+    "7A4",
+    "7A5"
+   ]
+  },
+  {
+   "teacher": "Nguyễn Thị Thanh Hương",
+   "subject": "HĐTN",
+   "classes": [
+    "6A1"
+   ]
+  },
+  {
+   "teacher": "Hoàng Thị Ngọc Lan",
+   "subject": "HĐTN",
+   "classes": [
+    "6A2"
+   ]
+  },
+  {
+   "teacher": "Bùi Thị Mỹ Linh",
+   "subject": "HĐTN",
+   "classes": [
+    "6A3"
+   ]
+  },
+  {
+   "teacher": "Huỳnh Thị Bích",
+   "subject": "HĐTN",
+   "classes": [
+    "6A4"
+   ]
+  },
+  {
+   "teacher": "Trần Văn Bình",
+   "subject": "HĐTN",
+   "classes": [
+    "7A1"
+   ]
+  },
+  {
+   "teacher": "Đỗ Thị Hồng Nhung",
+   "subject": "HĐTN",
+   "classes": [
+    "7A2"
+   ]
+  },
+  {
+   "teacher": "Đặng Thị Phương",
+   "subject": "HĐTN",
+   "classes": [
+    "7A3"
+   ]
+  },
+  {
+   "teacher": "Phan Văn Lộc",
+   "subject": "HĐTN",
+   "classes": [
+    "7A4"
+   ]
+  },
+  {
+   "teacher": "Lê Thị Kim Oanh",
+   "subject": "HĐTN",
+   "classes": [
+    "8A1"
+   ]
+  },
+  {
+   "teacher": "Vũ Thị Thu Trang",
+   "subject": "HĐTN",
+   "classes": [
+    "8A2"
+   ]
+  },
+  {
+   "teacher": "Lý Văn Toàn",
+   "subject": "HĐTN",
+   "classes": [
+    "8A3"
+   ]
+  },
+  {
+   "teacher": "Trương Thị Hạnh",
+   "subject": "HĐTN",
+   "classes": [
+    "8A4"
+   ]
+  },
+  {
+   "teacher": "Phạm Quốc Việt",
+   "subject": "HĐTN",
+   "classes": [
+    "9A1"
+   ]
+  },
+  {
+   "teacher": "Ngô Văn Hải",
+   "subject": "HĐTN",
+   "classes": [
+    "9A2"
+   ]
+  },
+  {
+   "teacher": "Mai Văn Đức",
+   "subject": "HĐTN",
+   "classes": [
+    "9A3"
+   ]
+  },
+  {
+   "teacher": "Dương Thị Hoa",
+   "subject": "HĐTN",
+   "classes": [
+    "6A5"
+   ]
+  },
+  {
+   "teacher": "Lâm Văn Tùng",
+   "subject": "HĐTN",
+   "classes": [
+    "7A5"
+   ]
+  },
+  {
+   "teacher": "Châu Thị Diễm",
+   "subject": "HĐTN",
+   "classes": [
+    "8A5"
+   ]
+  },
+  {
+   "teacher": "Tạ Thị Thu",
+   "subject": "HĐTN",
+   "classes": [
+    "9A4"
+   ]
+  }
+ ],
+ "priority": [
+  "con_nho",
+  "o_xa",
+  "s5c1",
+  "no_t1",
+  "load34",
+  "no_gap"
+ ],
+ "result": {
+  "status": "feasible",
+  "seconds": 120.1,
+  "lessons": [
+   {
+    "class": "6A1",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 2,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A1",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A1",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 6,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A1",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A1",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 3,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "6A1",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 4,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A1",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A1",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 3,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 4,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A1",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A1",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A1",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A1",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 5,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A1",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 2,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A1",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 5,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "6A1",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A1",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A1",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 6,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A1",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 4,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A1",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 3,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A1",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "6A1",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "6A1",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 6,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "6A1",
+    "subject": "HĐTN",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "6A1",
+    "subject": "GDĐP",
+    "teacher": "Dương Thị Hoa",
+    "day": 5,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "6A2",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 3,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A2",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 3,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "6A2",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A2",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A2",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 2,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A2",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A2",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 5,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A2",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 4,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 6,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A2",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 2,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A2",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 3,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A2",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A2",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 6,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A2",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A2",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A2",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 4,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A2",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A2",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A2",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 4,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A2",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 4,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "6A2",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "6A2",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "6A2",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 5,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "6A2",
+    "subject": "HĐTN",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "6A2",
+    "subject": "GDĐP",
+    "teacher": "Dương Thị Hoa",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "6A3",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 2,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A3",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A3",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 4,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A3",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 5,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "6A3",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 3,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A3",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A3",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A3",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 4,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 5,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A3",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A3",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 3,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "6A3",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A3",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 6,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A3",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A3",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A3",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 4,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A3",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 2,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A3",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A3",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 3,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A3",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 6,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A3",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "6A3",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "6A3",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "6A3",
+    "subject": "HĐTN",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "6A3",
+    "subject": "GDĐP",
+    "teacher": "Dương Thị Hoa",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "6A4",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 3,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A4",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 4,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A4",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 4,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A4",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A4",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A4",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A4",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A4",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 6,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 2,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 3,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "6A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A4",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 2,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A4",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 3,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A4",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 5,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "6A4",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A4",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A4",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 4,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A4",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A4",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 6,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A4",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A4",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A4",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 5,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A4",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "6A4",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "6A4",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "6A4",
+    "subject": "HĐTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "6A4",
+    "subject": "GDĐP",
+    "teacher": "Dương Thị Hoa",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "6A5",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A5",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A5",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 6,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A5",
+    "subject": "Toán",
+    "teacher": "Nguyễn Thị Thanh Hương",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A5",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 2,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A5",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 4,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A5",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 4,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A5",
+    "subject": "Ngữ văn",
+    "teacher": "Hoàng Thị Ngọc Lan",
+    "day": 6,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A5",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 2,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A5",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 3,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A5",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A5",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A5",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 4,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A5",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "6A5",
+    "subject": "KHTN",
+    "teacher": "Huỳnh Thị Bích",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A5",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 3,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A5",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A5",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "6A5",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 4,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "6A5",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 5,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "6A5",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 5,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "6A5",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "6A5",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "6A5",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 4,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "6A5",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "6A5",
+    "subject": "HĐTN",
+    "teacher": "Dương Thị Hoa",
+    "day": 6,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "6A5",
+    "subject": "GDĐP",
+    "teacher": "Dương Thị Hoa",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "7A1",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 2,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A1",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A1",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A1",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A1",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A1",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A1",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A1",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Bùi Thị Mỹ Linh",
+    "day": 6,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A1",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 2,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A1",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 3,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "7A1",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 5,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A1",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 6,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A1",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 3,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A1",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 4,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A1",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 5,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "7A1",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 3,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A1",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 4,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A1",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A1",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 4,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A1",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "7A1",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 4,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "7A1",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "7A1",
+    "subject": "HĐTN",
+    "teacher": "Trần Văn Bình",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "7A1",
+    "subject": "GDĐP",
+    "teacher": "Dương Thị Hoa",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "7A2",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A2",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 3,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "7A2",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 4,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A2",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A2",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 2,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A2",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A2",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 6,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A2",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 3,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 4,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A2",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A2",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 3,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A2",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A2",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 6,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A2",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 2,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A2",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 5,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A2",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A2",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 5,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "7A2",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A2",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A2",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 4,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A2",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "7A2",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "7A2",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "7A2",
+    "subject": "HĐTN",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 4,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "7A2",
+    "subject": "GDĐP",
+    "teacher": "Dương Thị Hoa",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "7A3",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A3",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 3,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A3",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A3",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A3",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 3,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A3",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 5,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A3",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A3",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 6,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 2,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A3",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 2,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A3",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A3",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 5,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "7A3",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A3",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A3",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 6,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A3",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A3",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 4,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A3",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 4,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A3",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 4,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A3",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 3,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "7A3",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "7A3",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 2,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "7A3",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 5,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "7A3",
+    "subject": "HĐTN",
+    "teacher": "Đặng Thị Phương",
+    "day": 2,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "7A3",
+    "subject": "GDĐP",
+    "teacher": "Châu Thị Diễm",
+    "day": 2,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "7A4",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A4",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 4,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A4",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 4,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "7A4",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 6,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A4",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A4",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A4",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A4",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 5,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "7A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 2,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 3,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 5,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A4",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 3,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A4",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 4,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A4",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A4",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A4",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A4",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A4",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 4,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A4",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A4",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 6,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A4",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 2,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A4",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A4",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "7A4",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 2,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "7A4",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 3,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "7A4",
+    "subject": "HĐTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 2,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "7A4",
+    "subject": "GDĐP",
+    "teacher": "Châu Thị Diễm",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "7A5",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 3,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A5",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A5",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 5,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "7A5",
+    "subject": "Toán",
+    "teacher": "Trần Văn Bình",
+    "day": 6,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A5",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 2,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A5",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 3,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A5",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 4,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A5",
+    "subject": "Ngữ văn",
+    "teacher": "Đỗ Thị Hồng Nhung",
+    "day": 4,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "7A5",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A5",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A5",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A5",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A5",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A5",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 4,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A5",
+    "subject": "KHTN",
+    "teacher": "Phan Văn Lộc",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A5",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A5",
+    "subject": "Lịch sử",
+    "teacher": "Dương Thị Hoa",
+    "day": 6,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A5",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 5,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A5",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "7A5",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "7A5",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 2,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "7A5",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 4,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "7A5",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 2,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "7A5",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 2,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "7A5",
+    "subject": "Thể dục",
+    "teacher": "Quách Văn Mạnh",
+    "day": 3,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "7A5",
+    "subject": "HĐTN",
+    "teacher": "Lâm Văn Tùng",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "7A5",
+    "subject": "GDĐP",
+    "teacher": "Châu Thị Diễm",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A1",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 2,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A1",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 3,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A1",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A1",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A1",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 2,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A1",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A1",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A1",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 4,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 4,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 5,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A1",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 2,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A1",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A1",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 4,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A1",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A1",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A1",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A1",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 3,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A1",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A1",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 2,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A1",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 5,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A1",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 6,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A1",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 6,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A1",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "8A1",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "8A1",
+    "subject": "HĐTN",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "8A1",
+    "subject": "GDĐP",
+    "teacher": "Lâm Văn Tùng",
+    "day": 5,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "8A2",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A2",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 5,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A2",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A2",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 6,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A2",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 4,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A2",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A2",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 5,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A2",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 3,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 4,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Đặng Thị Phương",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A2",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 2,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A2",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 3,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A2",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A2",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 6,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A2",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A2",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A2",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 2,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A2",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A2",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A2",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 2,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A2",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 2,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A2",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 4,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A2",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "8A2",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 3,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "8A2",
+    "subject": "HĐTN",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "8A2",
+    "subject": "GDĐP",
+    "teacher": "Lâm Văn Tùng",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "8A3",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 2,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A3",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 2,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A3",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 4,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A3",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 5,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A3",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 3,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A3",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A3",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 4,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A3",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 6,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 2,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A3",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 2,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A3",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 4,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A3",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A3",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A3",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A3",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A3",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 6,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A3",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A3",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 3,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A3",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A3",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A3",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 5,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A3",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 3,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "8A3",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "8A3",
+    "subject": "HĐTN",
+    "teacher": "Lý Văn Toàn",
+    "day": 6,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "8A3",
+    "subject": "GDĐP",
+    "teacher": "Lâm Văn Tùng",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "8A4",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 2,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A4",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 4,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A4",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A4",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 6,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A4",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A4",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A4",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A4",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 2,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A4",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 2,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A4",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A4",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 4,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A4",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 6,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A4",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 2,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A4",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 5,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A4",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 3,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A4",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 5,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A4",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A4",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A4",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 4,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A4",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 3,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A4",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 2,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "8A4",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 5,
+    "shift": "C",
+    "period": 1
+   },
+   {
+    "class": "8A4",
+    "subject": "HĐTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "8A4",
+    "subject": "GDĐP",
+    "teacher": "Lâm Văn Tùng",
+    "day": 2,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "8A5",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 4,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A5",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A5",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A5",
+    "subject": "Toán",
+    "teacher": "Lê Thị Kim Oanh",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A5",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 2,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A5",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 2,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A5",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 3,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A5",
+    "subject": "Ngữ văn",
+    "teacher": "Vũ Thị Thu Trang",
+    "day": 6,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A5",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 2,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A5",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A5",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 6,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A5",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A5",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A5",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 5,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A5",
+    "subject": "KHTN",
+    "teacher": "Trương Thị Hạnh",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A5",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 4,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A5",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 5,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A5",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "8A5",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "8A5",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A5",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 3,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "8A5",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 2,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "8A5",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 4,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "8A5",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 2,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "8A5",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 3,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "8A5",
+    "subject": "HĐTN",
+    "teacher": "Châu Thị Diễm",
+    "day": 2,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "8A5",
+    "subject": "GDĐP",
+    "teacher": "Lâm Văn Tùng",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "9A1",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A1",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A1",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A1",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A1",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 2,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A1",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 4,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A1",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A1",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 4,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A1",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 5,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A1",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 2,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A1",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A1",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 5,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A1",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 6,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A1",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 2,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A1",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 3,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A1",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 2,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A1",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 4,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A1",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 6,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A1",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A1",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A1",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 3,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A1",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 3,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "9A1",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 6,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "9A1",
+    "subject": "HĐTN",
+    "teacher": "Phạm Quốc Việt",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "9A1",
+    "subject": "GDĐP",
+    "teacher": "Lâm Văn Tùng",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "9A2",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 2,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A2",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 3,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A2",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 4,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A2",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 6,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A2",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A2",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A2",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A2",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 5,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 3,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A2",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A2",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 2,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A2",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 4,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A2",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A2",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A2",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 2,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A2",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 6,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A2",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A2",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A2",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 5,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A2",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A2",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 2,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A2",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 4,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A2",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 5,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "9A2",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 6,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "9A2",
+    "subject": "HĐTN",
+    "teacher": "Ngô Văn Hải",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "9A2",
+    "subject": "GDĐP",
+    "teacher": "Lâm Văn Tùng",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "9A3",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A3",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 4,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A3",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 4,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A3",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A3",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 2,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A3",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 2,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A3",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 3,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A3",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 4,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A3",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 6,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A3",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 2,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A3",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A3",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A3",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 6,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A3",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 2,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A3",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A3",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A3",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 3,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A3",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A3",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A3",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 5,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A3",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 5,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A3",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 5,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "9A3",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 6,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "9A3",
+    "subject": "HĐTN",
+    "teacher": "Mai Văn Đức",
+    "day": 6,
+    "shift": "C",
+    "period": 4
+   },
+   {
+    "class": "9A3",
+    "subject": "GDĐP",
+    "teacher": "Lâm Văn Tùng",
+    "day": 5,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "9A4",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 3,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A4",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 4,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A4",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 5,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A4",
+    "subject": "Toán",
+    "teacher": "Phạm Quốc Việt",
+    "day": 6,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A4",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 2,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A4",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 3,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A4",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 3,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A4",
+    "subject": "Ngữ văn",
+    "teacher": "Ngô Văn Hải",
+    "day": 5,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 2,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 4,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A4",
+    "subject": "Tiếng Anh",
+    "teacher": "Lý Văn Toàn",
+    "day": 6,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A4",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 2,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A4",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 3,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A4",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 5,
+    "shift": "S",
+    "period": 4
+   },
+   {
+    "class": "9A4",
+    "subject": "KHTN",
+    "teacher": "Mai Văn Đức",
+    "day": 6,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A4",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 3,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A4",
+    "subject": "Lịch sử",
+    "teacher": "Lâm Văn Tùng",
+    "day": 5,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A4",
+    "subject": "Địa lí",
+    "teacher": "Châu Thị Diễm",
+    "day": 6,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A4",
+    "subject": "GDCD",
+    "teacher": "Tạ Thị Thu",
+    "day": 4,
+    "shift": "S",
+    "period": 1
+   },
+   {
+    "class": "9A4",
+    "subject": "Công nghệ",
+    "teacher": "Võ Văn Thành",
+    "day": 5,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A4",
+    "subject": "Âm nhạc",
+    "teacher": "Kiều Thị Ánh",
+    "day": 4,
+    "shift": "S",
+    "period": 3
+   },
+   {
+    "class": "9A4",
+    "subject": "Mĩ thuật",
+    "teacher": "Hồ Văn Nghĩa",
+    "day": 4,
+    "shift": "S",
+    "period": 2
+   },
+   {
+    "class": "9A4",
+    "subject": "Tin học",
+    "teacher": "Lưu Thị Tuyết",
+    "day": 2,
+    "shift": "S",
+    "period": 5
+   },
+   {
+    "class": "9A4",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 2,
+    "shift": "C",
+    "period": 5
+   },
+   {
+    "class": "9A4",
+    "subject": "Thể dục",
+    "teacher": "Đinh Văn Khải",
+    "day": 4,
+    "shift": "C",
+    "period": 2
+   },
+   {
+    "class": "9A4",
+    "subject": "HĐTN",
+    "teacher": "Tạ Thị Thu",
+    "day": 4,
+    "shift": "C",
+    "period": 3
+   },
+   {
+    "class": "9A4",
+    "subject": "GDĐP",
+    "teacher": "Lâm Văn Tùng",
+    "day": 4,
+    "shift": "C",
+    "period": 4
+   }
+  ],
+  "objective": 2205
+ }
+}

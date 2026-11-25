@@ -149,6 +149,16 @@ def check(p: dict):
         if trai > D * maxt:
             errs.append(f"Lớp {c}: {trai} tiết trái buổi, vượt {D} buổi × {maxt} tiết.")
 
+    sh_load = defaultdict(int)
+    for c, s, t, n, sh in ctx.groups():
+        if t:
+            sh_load[(t, sh)] += n
+    for (t, sh), n in sh_load.items():
+        tt = ctx.teachers.get(t)
+        if tt and tt.get("prefs", {}).get("con_nho") and n > 3 * D:
+            warns.append(f"{t} (nuôi con nhỏ) có {n} tiết buổi {SHIFT_NAMES[sh].lower()}, nhưng {D} buổi × 3 tiết "
+                         f"chỉ được {3 * D} tiết → chắc chắn có buổi phải dạy hơn 3 tiết. "
+                         f"Nên chuyển bớt lớp cho GV khác hoặc phân thêm lớp ở buổi còn lại.")
     for t, n in load.items():
         tt = ctx.teachers.get(t)
         if not tt:
