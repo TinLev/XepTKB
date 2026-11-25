@@ -1,6 +1,7 @@
 """Giao diện từng bước cho người dùng không rành máy tính (PySide6)."""
 from __future__ import annotations
 
+import collections
 import copy
 import hashlib
 import json
@@ -520,6 +521,108 @@ class TeacherPage(QWidget):
         self.count.setText(f"{len(p['teachers'])} giáo viên · {nx} nhà xa · {cn} con nhỏ")
 
 
+class PeriodsBox(QGroupBox):
+    """Bảng số tiết/tuần của từng môn theo khối: soát lại và sửa tại chỗ. Dùng ở Bước 3 và Bước 4."""
+    edited = Signal()
+
+    def __init__(self, win):
+        super().__init__("Số tiết/tuần của từng môn theo khối")
+        self.win = win
+        self.loading = False
+        v = QVBoxLayout(self)
+        self.hint = _hint("")
+        v.addWidget(self.hint)
+        self.t = QTableWidget()
+        self.t.verticalHeader().setVisible(False)
+        self.t.itemChanged.connect(self._per_changed)
+        v.addWidget(self.t, 1)
+
+    TRAI_BG = "#FFF1C1"      # ô môn học trái buổi
+
+    def refresh(self):
+        """Hàng = môn, cột = khối; 3 hàng cuối: tổng, buổi chính (so với số chỗ trống), trái buổi."""
+        p = self.win.p
+        ctx = solver.Ctx(p)
+        grades = p["grades"]
+        subs = p["subjects"]
+        self.loading = True
+        t = self.t
+        t.clear()
+        t.setColumnCount(1 + len(grades))
+        t.setRowCount(len(subs) + 3)
+        t.setHorizontalHeaderLabels(["Môn"] + [f"Khối {g['name']}\n({SHIFT_NAMES[g['shift']].lower()}, {len(g['classes'])} lớp)"
+                                               for g in grades])
+        t.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        bold = QFont()
+        bold.setBold(True)
+
+        def cell(r, c, text, edit=False, bg=None, fg=None, b=False, tip=""):
+            it = QTableWidgetItem(text)
+            it.setTextAlignment((Qt.AlignLeft if c == 0 else Qt.AlignHCenter) | Qt.AlignVCenter)
+            if not edit:
+                it.setFlags(Qt.ItemIsEnabled)
+            if bg:
+                it.setBackground(QBrush(QColor(bg)))
+            it.setForeground(QBrush(QColor(fg or INK)))
+            if b:
+                it.setFont(bold)
+            it.setToolTip(tip)
+            t.setItem(r, c, it)
+
+        tot = [0] * len(grades)
+        main = [0] * len(grades)
+        for r, s in enumerate(subs):
+            cell(r, 0, s["name"])
+            for c, g in enumerate(grades):
+                try:
+                    n = int(s["periods"].get(g["name"], 0) or 0)
+                except (TypeError, ValueError):
+                    n = 0
+                trai = g["name"] in s.get("trai_grades", [])
+                tot[c] += n
+                if not trai:
+                    main[c] += n
+                cell(r, 1 + c, str(n) if n else "–", edit=True, bg=self.TRAI_BG if trai and n else None,
+                     fg=None if n else "#9aa3b0",
+                     tip=("Học trái buổi. " if trai else "") + "Bấm đúp để sửa số tiết/tuần.")
+        R = len(subs)
+        over = []
+        for c, g in enumerate(grades):
+            fixed_days = collections.Counter(f["day"] for f in ctx.fixed if f["shift"] == g["shift"])
+            cap = sum(min(ctx.P - fixed_days.get(d, 0), ctx.day_rule(d)[1]) for d in ctx.days)
+            bad = main[c] > cap
+            if bad and g["classes"]:
+                over.append(f"khối {g['name']} ({main[c]}/{cap})")
+            cell(R, 1 + c, str(tot[c]), bg="#eef2f8", b=True)
+            cell(R + 1, 1 + c, f"{main[c]} / {cap}", bg=BAD if bad else "#eef2f8", b=True,
+                 tip=f"Buổi chính có {cap} chỗ trống/tuần (đã trừ chào cờ, sinh hoạt). "
+                     + ("Đang vượt: giảm số tiết hoặc cho một môn học trái buổi." if bad else "Còn đủ chỗ."))
+            cell(R + 2, 1 + c, str(tot[c] - main[c]), bg=self.TRAI_BG, b=True)
+        for i, lab in enumerate(["Tổng số tiết/tuần", "Buổi chính / số chỗ trống", "Trái buổi"]):
+            cell(R + i, 0, lab, bg="#eef2f8" if i < 2 else self.TRAI_BG, b=True)
+        t.resizeRowsToContents()
+        self.hint.setText(f"<b>{len(subs)} môn.</b> Bấm đúp vào ô để sửa số tiết; ô vàng là môn học trái buổi. "
+                              + (f"<span style='color:#b42318'><b>Buổi chính đang quá tải: {', '.join(over)}.</b></span>"
+                                 if over else "Buổi chính của các khối đều đủ chỗ ✓"))
+        self.loading = False
+
+    def _per_changed(self, it):
+        p = self.win.p
+        r, c = it.row(), it.column()
+        if self.loading or c == 0 or r >= len(p["subjects"]):
+            return
+        txt = it.text().strip().replace("–", "0") or "0"
+        if txt.isdigit() and int(txt) <= 2 * len(model.days_list(p)):
+            s, g = p["subjects"][r], p["grades"][c - 1]["name"]
+            if int(s["periods"].get(g, 0) or 0) != int(txt):
+                s["periods"][g] = int(txt)
+                self.win.changed()
+        else:
+            QMessageBox.information(self, APP, "Số tiết/tuần phải là số từ 0 đến "
+                                               f"{2 * len(model.days_list(p))}.")
+        QTimer.singleShot(0, self.edited.emit)    # trang chứa bảng sẽ vẽ lại (tổng, kiểm tra dữ liệu)
+
+
 # =================================================================== Bước 3: phân công
 class AssignPage(QWidget):
     def __init__(self, win):
@@ -528,7 +631,7 @@ class AssignPage(QWidget):
         lay = QVBoxLayout(self)
         lay.addWidget(_h1("Bước 3. Phân công chuyên môn"))
         lay.addWidget(_hint("Phần mềm tự chia lớp cho giáo viên, dựa vào số tiết và khối mỗi người thường dạy ở kỳ trước. "
-                            "Tick những yêu cầu muốn áp dụng rồi bấm <b>Chia phân công</b>."))
+                            "Soát số tiết từng môn, tick những yêu cầu muốn áp dụng rồi bấm <b>Chia phân công</b>."))
         top = QHBoxLayout()
         g = QGroupBox("Yêu cầu")
         v = QVBoxLayout(g)
@@ -568,10 +671,13 @@ class AssignPage(QWidget):
         self.warn = QListWidget()
         self.warn.setWordWrap(True)
         tabs.addTab(self.warn, "Cần lưu ý")
+        self.per = PeriodsBox(win)
+        self.per.edited.connect(self._periods_edited)
+        tabs.addTab(self.per, "Số tiết từng môn theo khối")
         self.tabs = tabs
         lay.addWidget(tabs, 1)
 
-    def refresh(self):
+    def refresh(self, entering=True):
         p = self.win.p
         st = p.get("assign_state") or {}
         for k, cb in self.opts.items():
@@ -597,10 +703,21 @@ class AssignPage(QWidget):
         ws = st.get("issues", [])
         self.warn.addItems(ws or ["Không có ✓"])
         if p["assign"]:
+            if entering:
+                self.tabs.setCurrentIndex(0)
             self.status.setText(f"✓ Đã có phân công: {len(p['assign'])} dòng. "
                                 f"{len(st.get('changes', []))} thay đổi so với kỳ trước, {len(ws)} điểm cần lưu ý.")
         else:
-            self.status.setText("Chưa có phân công. Bấm <b>Chia phân công</b>.")
+            self.status.setText("Chưa có phân công. Soát lại <b>số tiết từng môn theo khối</b> ở bảng dưới (bấm đúp để sửa), "
+                                "rồi bấm <b>Chia phân công</b>.")
+            self.tabs.setCurrentWidget(self.per)
+        self.per.refresh()
+
+    def _periods_edited(self):
+        self.refresh(entering=False)
+        if self.win.p["assign"]:
+            self.status.setText("<span style='color:#9a5b00'><b>⚠ Số tiết vừa thay đổi.</b> Số tiết của giáo viên đã được tính lại "
+                                "ở Bảng phân công; nên bấm <b>Chia phân công</b> lại để chia cho cân.</span>")
 
     def run(self):
         p = self.win.p
@@ -673,7 +790,14 @@ class RulesPage(QWidget):
         sc = QScrollArea()
         sc.setWidgetResizable(True)
         sc.setWidget(self.text)
-        lay.addWidget(sc, 1)
+        sp = QSplitter()
+        sp.addWidget(sc)
+        # bảng số tiết mỗi môn theo khối: để soát lại và sửa ngay tại chỗ
+        self.per = PeriodsBox(win)
+        self.per.edited.connect(self.refresh)
+        sp.addWidget(self.per)
+        sp.setSizes([480, 560])
+        lay.addWidget(sp, 3)
         hb = QHBoxLayout()
         hb.addWidget(_btn("⚙  Chỉnh nâng cao…", self.advanced))
         hb.addStretch()
@@ -683,7 +807,7 @@ class RulesPage(QWidget):
         self.check = QListWidget()
         self.check.setWordWrap(True)
         v.addWidget(self.check)
-        lay.addWidget(g, 1)
+        lay.addWidget(g, 2)
 
     def refresh(self):
         p = self.win.p
@@ -707,6 +831,7 @@ class RulesPage(QWidget):
         if special:
             items.append(f"Ngày đặc biệt: {special}.")
         self.text.setText("<ul>" + "".join(f"<li style='margin-bottom:8px'>{x}</li>" for x in items) + "</ul>")
+        self.per.refresh()
         self.check.clear()
         errs, warns = solver.check(p)
         for e in errs:
@@ -1324,7 +1449,10 @@ class MainWindow(QMainWindow):
     # ---------------- điều hướng
     def go(self, i):
         if 0 <= i < len(self.pages):
-            self.steps.setCurrentRow(i)
+            if self.steps.currentRow() == i:
+                self._step(i)                  # đang đứng sẵn ở bước này (VD vừa mở dự án khác): vẫn phải vẽ lại
+            else:
+                self.steps.setCurrentRow(i)
 
     def _step(self, i):
         if i < 0:
