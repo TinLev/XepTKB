@@ -19,7 +19,7 @@ jobs:
       - name: Kiểm thử
         run: python -m unittest discover -s tests
       - name: Đóng gói exe
-        run: pyinstaller --noconfirm --clean --onefile --windowed --name XepTKB --collect-all ortools main.py
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name XepTKB --collect-all ortools --collect-all numpy main.py
       # Chạy thử exe chỉ để tham khảo: không được treo CI, không chặn việc tạo file.
       # Phần lõi đã được 17 bài kiểm thử Python bảo đảm ở bước trên.
       - name: Chạy thử exe (tham khảo)

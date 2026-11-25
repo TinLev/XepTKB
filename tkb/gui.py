@@ -1379,7 +1379,12 @@ class MainWindow(QMainWindow):
         self.last_snapshot = time.time()
         self.snapshot_hash = ""
         self.save_failed = False
-        self.resize(1320, 860)
+        self.setMinimumSize(900, 600)
+        scr = QApplication.primaryScreen().availableGeometry()
+        w = max(980, min(1320, int(scr.width() * 0.92)))
+        h = max(640, min(860, int(scr.height() * 0.92)))
+        self.resize(w, h)
+        self.move(scr.x() + (scr.width() - w) // 2, scr.y() + (scr.height() - h) // 2)
         central = QWidget()
         h = QHBoxLayout(central)
         h.setContentsMargins(0, 0, 0, 0)
