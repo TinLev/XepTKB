@@ -645,7 +645,7 @@ class ResultTab(QWidget):
         ev = solver.evaluate(p, lessons)
         if is_t:
             st = ev["stats"].get(name, {})
-            self.stat.setText(f"<b>{name}</b><br>{st.get('periods', 0)} tiết/tuần · {st.get('sessions', 0)} buổi lên trường · "
+            self.stat.setText(f"<b>{name}</b><br>{st.get('periods', 0)} tiết/tuần · {st.get('days', 0)} ngày · {st.get('sessions', 0)} buổi lên trường · "
                               f"{st.get('both_days', 0)} ngày dạy 2 buổi")
             for t, k, det in ev["issues"]:
                 if t == name:

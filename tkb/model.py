@@ -10,19 +10,21 @@ SHIFT_NAMES = {"S": "Sáng", "C": "Chiều"}
 PREF_LABELS = {
     "con_nho": "Nuôi con nhỏ: tối đa 3 tiết/buổi",
     "o_xa": "Ở xa: hạn chế ngày dạy cả 2 buổi",
+    "day_off": "Được nghỉ 1 ngày/tuần",
     "s5c1": "Sáng dạy tiết 5 thì chiều không dạy tiết 1",
     "no_t1": "Không dạy tiết 1 (sáng/chiều)",
     "load34": "Mỗi buổi dạy 3–4 tiết",
     "no_gap": "Hạn chế tiết trống giữa buổi",
 }
 DEFAULT_PRIORITY = list(PREF_LABELS.keys())
-PRIORITY_WEIGHTS = [100, 50, 30, 20, 10, 5]
+PRIORITY_WEIGHTS = [100, 50, 30, 20, 10, 5, 2]
 
 # Cột nguyện vọng trên bảng giáo viên
-TEACHER_PREF_KEYS = ["con_nho", "o_xa", "s5c1", "no_t1_s", "no_t1_c", "load34", "no_gap"]
+TEACHER_PREF_KEYS = ["con_nho", "o_xa", "day_off", "s5c1", "no_t1_s", "no_t1_c", "load34", "no_gap"]
 TEACHER_PREF_HEADERS = {
     "con_nho": "Nuôi con nhỏ\n(≤3 tiết/buổi)",
     "o_xa": "Ở xa (hạn chế\n2 buổi/ngày)",
+    "day_off": "Nghỉ 1 ngày\n/tuần",
     "s5c1": "Sáng T5 →\nchiều nghỉ T1",
     "no_t1_s": "Không T1\nsáng",
     "no_t1_c": "Không T1\nchiều",
@@ -30,7 +32,7 @@ TEACHER_PREF_HEADERS = {
     "no_gap": "Hạn chế\ntiết trống",
 }
 DEFAULT_TEACHER_PREFS = {
-    "con_nho": False, "o_xa": False, "s5c1": True, "no_t1_s": False,
+    "con_nho": False, "o_xa": False, "day_off": False, "s5c1": True, "no_t1_s": False,
     "no_t1_c": False, "load34": True, "no_gap": True,
 }
 

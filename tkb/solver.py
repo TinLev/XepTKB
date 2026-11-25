@@ -159,6 +159,32 @@ def check(p: dict):
             warns.append(f"{t} (nuôi con nhỏ) có {n} tiết buổi {SHIFT_NAMES[sh].lower()}, nhưng {D} buổi × 3 tiết "
                          f"chỉ được {3 * D} tiết → chắc chắn có buổi phải dạy hơn 3 tiết. "
                          f"Nên chuyển bớt lớp cho GV khác hoặc phân thêm lớp ở buổi còn lại.")
+    # nghỉ 1 ngày/tuần có khả thi không
+    fixed_sd = defaultdict(int)
+    for f in ctx.fixed:
+        fixed_sd[(f["day"], f["shift"])] = max(fixed_sd[(f["day"], f["shift"])], 1)
+    for t, tt in ctx.teachers.items():
+        if not tt.get("prefs", {}).get("day_off") or t not in load:
+            continue
+        tf = ctx.teacher_fixed(t)
+        busy = set(tt.get("busy", []))
+        fixed_days = {d for (d, _, _) in tf}
+
+        def avail(d, sh):
+            if f"{d}{sh}" in busy:
+                return 0
+            return P - fixed_sd[(d, sh)]
+        ok = False
+        for off in ctx.days:
+            if off in fixed_days:
+                continue
+            if all(sh_load.get((t, sh), 0) <= sum(avail(d, sh) for d in ctx.days if d != off) for sh in ("S", "C")):
+                ok = True
+                break
+        if not ok:
+            why = "là GV chủ nhiệm (phải có mặt thứ 2 và thứ 6) và " if fixed_days else ""
+            warns.append(f"{t} {why}dạy {load[t]} tiết dồn vào {'một buổi' if sum(1 for sh in 'SC' if sh_load.get((t, sh))) == 1 else 'các buổi'} "
+                         f"→ không thể có ngày nghỉ trong tuần.")
     for t, n in load.items():
         tt = ctx.teachers.get(t)
         if not tt:
@@ -351,6 +377,16 @@ def solve(p: dict, log=None, stop=None) -> dict:
                 b = m.NewBoolVar("")
                 m.Add(b >= s5 + c1 - 1)
                 obj.append((W("s5c1"), b))
+        if prefs.get("day_off"):
+            dts = []
+            for d in days:
+                dt = m.NewBoolVar("")
+                m.Add(dt >= taught[(d, "S")])
+                m.Add(dt >= taught[(d, "C")])
+                dts.append(dt)
+            miss = m.NewBoolVar("")
+            m.Add(sum(dts) <= D - 1 + miss)
+            obj.append((W("day_off"), miss))
         if prefs.get("o_xa"):
             for d in days:
                 both = m.NewBoolVar("")
@@ -438,7 +474,10 @@ def evaluate(p: dict, lessons: list) -> dict:
                     issues.append((t, "no_t1", f"{where}: dạy tiết 1"))
             if prefs.get("s5c1") and (d, "S", P) in occ and (d, "C", 1) in occ:
                 issues.append((t, "s5c1", f"{_d(d)}: sáng tiết {P}, chiều tiết 1"))
-        stats[t] = {"periods": len(lesson_slots), "sessions": sessions, "both_days": both_days}
+        ndays = sum(1 for d in days if any((d, sh, q) in occ for sh in ("S", "C") for q in range(1, P + 1)))
+        if prefs.get("day_off") and ndays >= len(days):
+            issues.append((t, "day_off", f"phải lên trường đủ {ndays} ngày"))
+        stats[t] = {"periods": len(lesson_slots), "sessions": sessions, "both_days": both_days, "days": ndays}
     # cảnh báo lớp (sau khi sửa tay)
     class_warn = []
     by_c, _ = build_tables(p, lessons)

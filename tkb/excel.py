@@ -7,7 +7,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-from .model import SHIFT_NAMES, all_classes, days_list, short_name, DEFAULT_TEACHER_PREFS, PREF_LABELS
+from .model import TEACHER_PREF_KEYS, TEACHER_PREF_HEADERS, SHIFT_NAMES, all_classes, days_list, short_name, DEFAULT_TEACHER_PREFS, PREF_LABELS
 from .solver import build_tables, evaluate
 
 THIN = Side(style="thin", color="000000")
@@ -205,10 +205,10 @@ def export(p: dict, lessons: list, path: str) -> None:
 
     # 5. Thống kê + nguyện vọng chưa đạt
     ws = wb.create_sheet(_sheet_name("Thống kê", used))
-    r = _title(ws, p, "THỐNG KÊ GIÁO VIÊN", 7)
-    heads = ["STT", "Giáo viên", "Chủ nhiệm", "Số tiết/tuần", "Số buổi lên trường",
+    r = _title(ws, p, "THỐNG KÊ GIÁO VIÊN", 8)
+    heads = ["STT", "Giáo viên", "Chủ nhiệm", "Số tiết/tuần", "Số ngày lên trường", "Số buổi lên trường",
              "Số ngày dạy 2 buổi", "Nguyện vọng chưa đáp ứng"]
-    widths = [5, 24, 10, 11, 12, 11, 60]
+    widths = [5, 24, 10, 11, 11, 12, 11, 60]
     for j, (h, w) in enumerate(zip(heads, widths)):
         _box(ws, r, 1 + j, h, HEAD_FILL, True)
         ws.column_dimensions[get_column_letter(1 + j)].width = w
@@ -217,10 +217,10 @@ def export(p: dict, lessons: list, path: str) -> None:
         by_iss.setdefault(t, []).append(f"{PREF_LABELS.get(k, k)} – {det}")
     for i, t in enumerate(p["teachers"], 1):
         st = ev["stats"].get(t["name"], {})
-        vals = [i, t["name"], t.get("gvcn", ""), st.get("periods", 0), st.get("sessions", 0),
+        vals = [i, t["name"], t.get("gvcn", ""), st.get("periods", 0), st.get("days", 0), st.get("sessions", 0),
                 st.get("both_days", 0), "\n".join(by_iss.get(t["name"], [])) or "Đáp ứng đủ"]
         for j, v in enumerate(vals):
-            _box(ws, r + i, 1 + j, v, align=LEFT if j in (1, 6) else CENTER, size=10)
+            _box(ws, r + i, 1 + j, v, align=LEFT if j in (1, 7) else CENTER, size=10)
     _page(ws)
     wb.save(path)
 
@@ -235,10 +235,9 @@ def export_template(p: dict, path: str) -> None:
     wb = Workbook()
     ws = wb.active
     ws.title = "GiaoVien"
-    heads = ["Họ tên", "Chủ nhiệm lớp", "Nuôi con nhỏ (x)", "Ở xa (x)", "Sáng T5 → chiều nghỉ T1 (x)",
-             "Không T1 sáng (x)", "Không T1 chiều (x)", "3–4 tiết/buổi (x)", "Hạn chế tiết trống (x)",
-             "Lịch bận (VD: 2S, 4C)"]
-    keys = ["con_nho", "o_xa", "s5c1", "no_t1_s", "no_t1_c", "load34", "no_gap"]
+    keys = TEACHER_PREF_KEYS
+    heads = (["Họ tên", "Chủ nhiệm lớp"] + [TEACHER_PREF_HEADERS[k].replace("\n", " ") + " (x)" for k in keys]
+             + ["Lịch bận (VD: 2S, 4C)"])
     for j, h in enumerate(heads):
         _box(ws, 1, 1 + j, h, HEAD_FILL, True)
         ws.column_dimensions[get_column_letter(1 + j)].width = 16 if j else 26
@@ -248,7 +247,7 @@ def export_template(p: dict, path: str) -> None:
         ws.cell(i, 2, t.get("gvcn", ""))
         for j, k in enumerate(keys):
             ws.cell(i, 3 + j, "x" if t["prefs"].get(k) else "")
-        ws.cell(i, 10, ", ".join(t.get("busy", [])))
+        ws.cell(i, 3 + len(keys), ", ".join(t.get("busy", [])))
     ws2 = wb.create_sheet("PhanCong")
     for j, h in enumerate(["Họ tên giáo viên", "Môn", "Các lớp (cách nhau dấu phẩy)"]):
         _box(ws2, 1, 1 + j, h, HEAD_FILL, True)
@@ -275,18 +274,23 @@ def import_template(path: str):
     """Đọc file mẫu. Trả về (teachers, assign)."""
     wb = load_workbook(path, data_only=True)
     teachers, assign = [], []
-    keys = ["con_nho", "o_xa", "s5c1", "no_t1_s", "no_t1_c", "load34", "no_gap"]
     from .model import parse_busy
+    keys = TEACHER_PREF_KEYS
     if "GiaoVien" in wb.sheetnames:
         for row in wb["GiaoVien"].iter_rows(min_row=2, values_only=True):
             if not row or not row[0] or not str(row[0]).strip():
                 continue
-            row = list(row) + [None] * 10
+            row = list(row) + [None] * 20
+            head = [str(h or "") for h in next(wb["GiaoVien"].iter_rows(max_row=1, values_only=True))]
             prefs = dict(DEFAULT_TEACHER_PREFS)
-            for j, k in enumerate(keys):
-                prefs[k] = bool(row[2 + j] and str(row[2 + j]).strip())
+            for k in keys:   # tìm cột theo tiêu đề để đọc được cả file mẫu cũ
+                lab = TEACHER_PREF_HEADERS[k].replace("\n", " ")
+                col = next((ci for ci, h in enumerate(head) if h.startswith(lab)), None)
+                if col is not None:
+                    prefs[k] = bool(row[col] and str(row[col]).strip())
+            bcol = next((ci for ci, h in enumerate(head) if h.startswith("Lịch bận")), 9)
             teachers.append({"name": str(row[0]).strip(), "gvcn": str(row[1] or "").strip(),
-                             "prefs": prefs, "busy": parse_busy(str(row[9] or ""))})
+                             "prefs": prefs, "busy": parse_busy(str(row[bcol] or ""))})
     if "PhanCong" in wb.sheetnames:
         for row in wb["PhanCong"].iter_rows(min_row=2, values_only=True):
             if not row or not row[0] or not row[1]:
