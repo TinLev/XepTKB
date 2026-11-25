@@ -150,9 +150,12 @@ def check(p: dict):
             errs.append(f"Lớp {c}: {trai} tiết trái buổi, vượt {D} buổi × {maxt} tiết.")
 
     sh_load = defaultdict(int)
+    has_trai = set()
     for c, s, t, n, sh in ctx.groups():
         if t:
             sh_load[(t, sh)] += n
+            if sh != ctx.cls_shift[c]:
+                has_trai.add((t, sh))
     for (t, sh), n in sh_load.items():
         tt = ctx.teachers.get(t)
         if tt and tt.get("prefs", {}).get("con_nho") and n > 3 * D:
@@ -173,7 +176,7 @@ def check(p: dict):
         def avail(d, sh):
             if f"{d}{sh}" in busy:
                 return 0
-            return P - fixed_sd[(d, sh)]
+            return P if (t, sh) in has_trai else P - fixed_sd[(d, sh)]
         ok = False
         for off in ctx.days:
             if off in fixed_days:
@@ -182,9 +185,8 @@ def check(p: dict):
                 ok = True
                 break
         if not ok:
-            why = "là GV chủ nhiệm (phải có mặt thứ 2 và thứ 6) và " if fixed_days else ""
-            warns.append(f"{t} {why}dạy {load[t]} tiết dồn vào {'một buổi' if sum(1 for sh in 'SC' if sh_load.get((t, sh))) == 1 else 'các buổi'} "
-                         f"→ không thể có ngày nghỉ trong tuần.")
+            why = " là GV chủ nhiệm (phải có mặt thứ 2 và thứ 6) và" if fixed_days else ""
+            warns.append(f"{t}{why} dạy {load[t]} tiết/tuần → không đủ chỗ để xếp nghỉ 1 ngày.")
     for t, n in load.items():
         tt = ctx.teachers.get(t)
         if not tt:
