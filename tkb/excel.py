@@ -147,6 +147,9 @@ def export(p: dict, lessons: list, path: str) -> None:
     ws.cell(row + 1, 2, "Ô ghi tên lớp giáo viên dạy; ô 'SH lớp…' là tiết sinh hoạt.").font = _f(10, italic=True)
     _page(ws)
 
+    # 1b. Bảng phân công chuyên môn (giống mẫu PCCM)
+    _pccm_sheet(wb.create_sheet(_sheet_name("PCCM", used)), p)
+
     # 2. TKB toàn trường
     ws = wb.create_sheet(_sheet_name("TKB toàn trường", used))
     classes = [c for c, _, _ in all_classes(p)]
@@ -298,3 +301,66 @@ def import_template(path: str):
             cls = [c.strip() for c in str(row[2] or "").replace(";", ",").split(",") if c.strip()]
             assign.append({"teacher": str(row[0]).strip(), "subject": str(row[1]).strip(), "classes": cls})
     return teachers, assign
+
+
+def pccm_text(p: dict, teacher: str):
+    """'Ngữ văn 9/10, 9/11 (8); 6/10 (4) – GDCD 9/6, 9/7 (2)' và tổng số tiết."""
+    from .solver import Ctx
+    ctx = Ctx(p)
+    grade_classes = {g["name"]: g["classes"] for g in p["grades"]}
+    parts, total = [], 0
+    for subj in p["subjects"]:
+        cls = [c for a in p["assign"] if a["teacher"] == teacher and a["subject"] == subj["name"]
+               for c in a["classes"] if c in ctx.cls_grade]
+        if not cls:
+            continue
+        by_g = {}
+        for c in cls:
+            by_g.setdefault(ctx.cls_grade[c], []).append(c)
+        segs = []
+        for g in sorted(by_g, reverse=True):
+            cs = [c for c in grade_classes[g] if c in by_g[g]]
+            n = sum(ctx.n_periods(c, subj["name"]) for c in cs)
+            total += n
+            label = f"Khối {g}" if len(cs) == len(grade_classes[g]) and len(cs) > 1 else ", ".join(cs)
+            segs.append(f"{label} ({n})")
+        parts.append(f"{subj['name']} " + "; ".join(segs))
+    return " – ".join(parts), total
+
+
+def _pccm_sheet(ws, p):
+    ncol = 6
+    ws.cell(1, 1, p.get("school") or "").font = _f(12, True)
+    ws.cell(2, 1, "PHÂN CÔNG CHUYÊN MÔN").font = _f(15, True)
+    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=ncol)
+    ws.cell(2, 1).alignment = CENTER
+    ws.cell(3, 1, f"Năm học {p.get('year', '')}").font = _f(11, italic=True)
+    ws.merge_cells(start_row=3, start_column=1, end_row=3, end_column=ncol)
+    ws.cell(3, 1).alignment = CENTER
+    heads = ["TT", "Họ và tên giáo viên", "Chủ nhiệm", "Phân công dạy môn/lớp (số tiết/tuần)", "Tiết dạy/tuần", "Ghi chú"]
+    widths = [5, 26, 10, 70, 9, 16]
+    r = 5
+    for j, (h, w) in enumerate(zip(heads, widths)):
+        _box(ws, r, 1 + j, h, HEAD_FILL, True)
+        ws.column_dimensions[get_column_letter(1 + j)].width = w
+    ws.row_dimensions[r].height = 32
+    total = 0
+    for i, t in enumerate(p["teachers"], 1):
+        txt, n = pccm_text(p, t["name"])
+        total += n
+        vals = [i, t["name"], t.get("gvcn", ""), txt, n, ""]
+        for j, v in enumerate(vals):
+            _box(ws, r + i, 1 + j, v, align=LEFT if j in (1, 3) else CENTER, size=11)
+        ws.row_dimensions[r + i].height = max(20, 16 * (1 + len(txt) // 75))
+    end = r + len(p["teachers"]) + 1
+    _box(ws, end, 1, "", HEAD_FILL)
+    _box(ws, end, 2, "Tổng cộng", HEAD_FILL, True, LEFT)
+    for j in (3, 4, 6):
+        _box(ws, end, j, "", HEAD_FILL)
+    _box(ws, end, 5, total, HEAD_FILL, True)
+    ws.cell(end + 2, 2, "Người lập bảng").font = _f(11, True)
+    ws.cell(end + 2, 4, "HIỆU TRƯỞNG").font = _f(11, True)
+    ws.cell(end + 2, 4).alignment = Alignment(horizontal="right")
+    ws.cell(end + 3, 2, "Ghi chú: số tiết HĐTN chỉ tính tiết xếp trên TKB (chưa gồm chào cờ, sinh hoạt lớp).").font = _f(10, italic=True)
+    ws.freeze_panes = ws.cell(r + 1, 3)
+    _page(ws, landscape=False)

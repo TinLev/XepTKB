@@ -88,6 +88,9 @@ class SchoolTab(QWidget):
         f.addRow("Tên trường:", self.school)
         f.addRow("Năm học:", self.year)
         f.addRow("Số ngày học/tuần:", self.days)
+        self.gdays = QLineEdit()
+        self.gdays.setPlaceholderText("VD: 2, 6")
+        f.addRow("Ngày GVCN phải có tiết dạy lớp mình:", self.gdays)
         top.addWidget(g1, 2)
         g2 = QGroupBox("Quy định buổi học")
         f2 = QFormLayout(g2)
@@ -161,6 +164,7 @@ class SchoolTab(QWidget):
 
     def load(self, p):
         self.school.setText(p["school"]); self.year.setText(p["year"])
+        self.gdays.setText(", ".join(str(d) for d in p.get("gvcn_days", [])))
         self.days.setValue(p["days"]); self.maxp.setValue(p["max_periods"])
         self.minm.setValue(p["min_main_lessons"]); self.maxt.setValue(p["max_trai"])
         self.tin.setValue(p.get("room_tin", 1)); self.san.setValue(p.get("san", 2))
@@ -186,6 +190,7 @@ class SchoolTab(QWidget):
 
     def store(self, p):
         p["school"] = self.school.text().strip(); p["year"] = self.year.text().strip()
+        p["gvcn_days"] = sorted({_int(x) for x in self.gdays.text().replace(";", ",").split(",") if 2 <= _int(x) <= 7})
         p["days"] = self.days.value(); p["max_periods"] = self.maxp.value()
         p["min_main_lessons"] = self.minm.value(); p["max_trai"] = self.maxt.value()
         p["room_tin"] = self.tin.value(); p["san"] = self.san.value()

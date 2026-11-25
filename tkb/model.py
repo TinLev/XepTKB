@@ -8,6 +8,7 @@ SHIFT_NAMES = {"S": "Sáng", "C": "Chiều"}
 
 # Khoá nguyện vọng -> mô tả (theo thứ tự ưu tiên mặc định)
 PREF_LABELS = {
+    "gvcn_days": "GVCN có tiết dạy lớp chủ nhiệm vào các ngày quy định",
     "con_nho": "Nuôi con nhỏ: tối đa 3 tiết/buổi",
     "o_xa": "Ở xa: hạn chế ngày dạy cả 2 buổi",
     "day_off": "Được nghỉ 1 ngày/tuần",
@@ -17,7 +18,7 @@ PREF_LABELS = {
     "no_gap": "Hạn chế tiết trống giữa buổi",
 }
 DEFAULT_PRIORITY = list(PREF_LABELS.keys())
-PRIORITY_WEIGHTS = [100, 50, 30, 20, 10, 5, 2]
+PRIORITY_WEIGHTS = [200, 100, 50, 30, 20, 10, 5, 2]
 
 # Cột nguyện vọng trên bảng giáo viên
 TEACHER_PREF_KEYS = ["con_nho", "o_xa", "day_off", "s5c1", "no_t1_s", "no_t1_c", "load34", "no_gap"]
@@ -41,6 +42,7 @@ DOUBLE_MODES = {
     "lien_1": "Đúng 1 lần 2 tiết liền/tuần",
     "cach": "Được 2 tiết/buổi nhưng không liền nhau",
     "kep": "Luôn 2 tiết liền (tiết kép)",
+    "mot_buoi": "Học hết trong 1 buổi (liền nhau)",
 }
 _OLD_DOUBLE = {"bat_buoc": "lien_1", "uu_tien": "cach"}
 RESOURCES = {"": "Không", "tin": "Phòng Tin", "san": "Sân thể dục"}
@@ -75,6 +77,7 @@ def empty_project() -> dict:
         "fixed": default_fixed(),
         # ngày đặc biệt: {"day", "min_main", "max_main", "allow_trai"}
         "day_rules": [],
+        "gvcn_days": [2, 6],       # ngày GVCN phải có tiết dạy lớp mình
         "subjects": default_subjects(),
         "teachers": [],
         "assign": [],
@@ -116,7 +119,7 @@ def default_subjects() -> list:
         _subj("Mĩ thuật", 1),
         _subj("Tin học", 1, trai=("6", "7"), resource="tin"),
         _subj("Thể dục", 2, trai=all_g, double="kep", resource="san"),
-        _subj("HĐTN", 1, trai=all_g),
+        _subj("HĐTN", 3, trai=all_g, double="mot_buoi"),
         _subj("GDĐP", 1, trai=all_g),
     ]
 
@@ -142,7 +145,10 @@ def normalize(p: dict) -> dict:
         if s["double"] not in DOUBLE_MODES:
             s["double"] = "khong"
     pr = [k for k in p.get("priority") or [] if k in PREF_LABELS]
-    p["priority"] = pr + [k for k in DEFAULT_PRIORITY if k not in pr]
+    for k in DEFAULT_PRIORITY:
+        if k not in pr:
+            pr.insert(min(DEFAULT_PRIORITY.index(k), len(pr)), k)
+    p["priority"] = pr
     return p
 
 

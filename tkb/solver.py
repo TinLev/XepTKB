@@ -136,6 +136,8 @@ def check(p: dict):
         mode = ctx.subj[s].get("double", "khong")
         if mode == "khong" and n > D:
             errs.append(f"Môn {s} khối {ctx.cls_grade[c]} có {n} tiết/tuần > {D} ngày, phải cho phép tiết đôi.")
+        if mode == "mot_buoi" and n > (maxt if sh != ctx.cls_shift[c] else P):
+            errs.append(f"Môn {s} khối {ctx.cls_grade[c]} học hết {n} tiết trong 1 buổi, vượt số tiết tối đa của buổi.")
         if mode == "kep" and n % 2:
             errs.append(f"Môn {s} khối {ctx.cls_grade[c]} học tiết kép nhưng số tiết/tuần ({n}) là số lẻ.")
         if n > 2 * D:
@@ -173,6 +175,17 @@ def check(p: dict):
             warns.append(f"{t} (nuôi con nhỏ) có {n} tiết buổi {SHIFT_NAMES[sh].lower()}, nhưng {D} buổi × 3 tiết "
                          f"chỉ được {3 * D} tiết → chắc chắn có buổi phải dạy hơn 3 tiết. "
                          f"Nên chuyển bớt lớp cho GV khác hoặc phân thêm lớp ở buổi còn lại.")
+    gdays = [d for d in p.get("gvcn_days", []) if d in ctx.days]
+    if gdays:
+        for c, t in ctx.gvcn_of.items():
+            ndays = 0
+            for cc, s, tt, n, sh in ctx.groups():
+                if cc == c and tt == t:
+                    mode = ctx.subj[s].get("double", "khong")
+                    ndays += 1 if mode in ("mot_buoi",) else (n // 2 if mode == "kep" else n)
+            if ndays < len(gdays):
+                warns.append(f"{t} chủ nhiệm {c} nhưng chỉ dạy lớp này {ndays} buổi/tuần → không thể có tiết "
+                             f"vào đủ các ngày {', '.join(_d(d) for d in gdays)}.")
     # nghỉ 1 ngày/tuần có khả thi không
     fixed_sd = defaultdict(int)
     for f in ctx.fixed:
@@ -292,8 +305,22 @@ def solve(p: dict, log=None, stop=None) -> dict:
         m.Add(sum(v for vs in per_day.values() for v in vs.values()) == n)
 
         mode = ctx.subj[s].get("double", "khong")
+        if mode == "mot_buoi":                     # cả n tiết trong 1 buổi, liền nhau
+            ys = []
+            for d, vs in per_day.items():
+                y = m.NewBoolVar("")
+                m.Add(sum(vs.values()) == n * y)
+                qs = sorted(vs)
+                for i, a in enumerate(qs):
+                    for j in range(i + 1, len(qs)):
+                        for k in range(j + 1, len(qs)):
+                            m.Add(vs[qs[j]] >= vs[a] + vs[qs[k]] - 1)
+                ys.append(y)
+            m.Add(sum(ys) == 1)
         doubles = []
         for d, vs in per_day.items():
+            if mode == "mot_buoi":
+                break
             cnt = sum(vs.values())
             if mode == "khong" or (mode == "lien_1" and n < 2):
                 m.Add(cnt <= 1)
@@ -417,6 +444,17 @@ def solve(p: dict, log=None, stop=None) -> dict:
                 m.Add(both >= taught[(d, "S")] + taught[(d, "C")] - 1)
                 obj.append((W("o_xa"), both))
 
+    gdays = [d for d in p.get("gvcn_days", []) if d in days]
+    for c, t in ctx.gvcn_of.items():
+        own = [v for (cc, s, d, q), v in x.items() if cc == c and meta[(cc, s, d, q)][0] == t]
+        if not own:
+            continue
+        for d in gdays:
+            vs = [v for (cc, s, dd, q), v in x.items() if cc == c and dd == d and meta[(cc, s, dd, q)][0] == t]
+            miss = m.NewBoolVar("")
+            m.Add(sum(vs) + miss >= 1)
+            obj.append((W("gvcn_days"), miss))
+
     m.Minimize(sum(w * e for w, e in obj) if obj else 0)
 
     solver = cp_model.CpSolver()
@@ -512,6 +550,10 @@ def evaluate(p: dict, lessons: list) -> dict:
             qs = [q for q in range(1, P + 1) if (d, ms, q) in grid]
             if qs and qs != list(range(1, len(qs) + 1)):
                 class_warn.append(f"Lớp {c} {_d(d)}: buổi chính có tiết trống xen giữa.")
+    for c, t in ctx.gvcn_of.items():
+        for d in p.get("gvcn_days", []):
+            if d in days and not any(L["class"] == c and L["teacher"] == t and L["day"] == d for L in lessons):
+                issues.append((t, "gvcn_days", f"{_d(d)}: không có tiết dạy lớp chủ nhiệm {c}"))
     # quy định tiết đôi/kép (có thể bị phá khi đổi chỗ bằng tay)
     per = defaultdict(list)
     for L in lessons:
@@ -531,6 +573,8 @@ def evaluate(p: dict, lessons: list) -> dict:
             bad = "2 tiết liền nhau (quy định phải cách nhau)"
         elif mode in ("kep", "lien_1") and len(qs) == 2 and qs[1] - qs[0] > 1:
             bad = "2 tiết không liền nhau"
+        elif mode == "mot_buoi" and len(qs) != ctx.n_periods(c, s):
+            bad = f"bị tách ({len(qs)}/{ctx.n_periods(c, s)} tiết trong ngày), quy định học hết trong 1 buổi"
         elif mode == "kep" and len(qs) == 1:
             bad = "chỉ có 1 tiết (quy định tiết kép)"
         if bad:
