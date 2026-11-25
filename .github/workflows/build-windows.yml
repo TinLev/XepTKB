@@ -1,0 +1,29 @@
+name: Build Windows exe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài thư viện
+        run: python -m pip install -r requirements.txt
+      - name: Đóng gói exe
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name XepTKB --collect-all ortools main.py
+      - name: Chạy thử exe (xếp dữ liệu mẫu + xuất Excel)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\XepTKB.exe -ArgumentList "--selftest","$PWD\selftest.xlsx" -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or -not (Test-Path selftest.xlsx)) { Write-Error "Selftest thất bại"; exit 1 }
+          Write-Host "Selftest OK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XepTKB-windows
+          path: dist/XepTKB.exe

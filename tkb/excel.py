@@ -1,0 +1,296 @@
+"""Xuất TKB ra Excel, xuất/nhập file mẫu phân công."""
+from __future__ import annotations
+
+import re
+
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+
+from .model import SHIFT_NAMES, all_classes, days_list, short_name, DEFAULT_TEACHER_PREFS, PREF_LABELS
+from .solver import build_tables, evaluate
+
+THIN = Side(style="thin", color="000000")
+BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+CENTER = Alignment(horizontal="center", vertical="center", wrap_text=True)
+LEFT = Alignment(horizontal="left", vertical="center", wrap_text=True)
+HEAD_FILL = PatternFill("solid", fgColor="D9E2F3")
+SHIFT_FILL = {"S": PatternFill("solid", fgColor="FFF2CC"), "C": PatternFill("solid", fgColor="E2EFDA")}
+FIXED_FILL = PatternFill("solid", fgColor="EDEDED")
+FONT = "Times New Roman"
+
+
+def _f(size=11, bold=False, italic=False):
+    return Font(name=FONT, size=size, bold=bold, italic=italic)
+
+
+def _sheet_name(name, used):
+    base = re.sub(r"[\[\]:*?/\\]", "", name)[:28] or "Sheet"
+    s, i = base, 2
+    while s.lower() in used:
+        s = f"{base[:26]}_{i}"
+        i += 1
+    used.add(s.lower())
+    return s
+
+
+def _page(ws, landscape=True):
+    ws.page_setup.orientation = "landscape" if landscape else "portrait"
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_margins.left = ws.page_margins.right = 0.4
+    ws.page_margins.top = ws.page_margins.bottom = 0.5
+
+
+def _title(ws, p, title, ncols, row=1):
+    ws.cell(row, 1, p.get("school") or "").font = _f(12, True)
+    ws.cell(row + 1, 1, title).font = _f(15, True)
+    ws.merge_cells(start_row=row + 1, start_column=1, end_row=row + 1, end_column=ncols)
+    ws.cell(row + 1, 1).alignment = CENTER
+    ws.cell(row + 2, 1, f"Năm học {p.get('year', '')}").font = _f(11, italic=True)
+    ws.merge_cells(start_row=row + 2, start_column=1, end_row=row + 2, end_column=ncols)
+    ws.cell(row + 2, 1).alignment = CENTER
+    return row + 4
+
+
+def _box(ws, r, c, v, fill=None, bold=False, align=CENTER, size=11):
+    cell = ws.cell(r, c, v)
+    cell.border = BORDER
+    cell.alignment = align
+    cell.font = _f(size, bold)
+    if fill:
+        cell.fill = fill
+    return cell
+
+
+def _grid(ws, p, start, grid, cell_text):
+    """Lưới 1 người/lớp: hàng = buổi × tiết, cột = thứ. Trả về dòng kế tiếp."""
+    days = days_list(p)
+    P = int(p["max_periods"])
+    _box(ws, start, 1, "Buổi", HEAD_FILL, True)
+    _box(ws, start, 2, "Tiết", HEAD_FILL, True)
+    for j, d in enumerate(days):
+        _box(ws, start, 3 + j, f"Thứ {d}", HEAD_FILL, True)
+    r = start + 1
+    for sh in ("S", "C"):
+        ws.merge_cells(start_row=r, start_column=1, end_row=r + P - 1, end_column=1)
+        for q in range(1, P + 1):
+            _box(ws, r + q - 1, 1, SHIFT_NAMES[sh] if q == 1 else None, SHIFT_FILL[sh], True)
+            _box(ws, r + q - 1, 2, q, SHIFT_FILL[sh])
+            for j, d in enumerate(days):
+                v = grid.get((d, sh, q))
+                txt, fixed = cell_text(v) if v else ("", False)
+                _box(ws, r + q - 1, 3 + j, txt, FIXED_FILL if fixed else None)
+            ws.row_dimensions[r + q - 1].height = 30
+        r += P
+    ws.column_dimensions["A"].width = 8
+    ws.column_dimensions["B"].width = 6
+    for j in range(len(days)):
+        ws.column_dimensions[get_column_letter(3 + j)].width = 18
+    return r
+
+
+def export(p: dict, lessons: list, path: str) -> None:
+    by_c, by_t = build_tables(p, lessons)
+    ev = evaluate(p, lessons)
+    fixed_labels = {f["label"] for f in p["fixed"]}
+    days = days_list(p)
+    P = int(p["max_periods"])
+    wb = Workbook()
+    used = set()
+
+    # 1. TKB tổng hợp giáo viên (1 bảng)
+    ws = wb.active
+    ws.title = _sheet_name("TKB giáo viên", used)
+    ncol = 2 + len(days) * 2 * P
+    r = _title(ws, p, "THỜI KHÓA BIỂU GIÁO VIÊN", min(ncol, 20))
+    _box(ws, r, 1, "STT", HEAD_FILL, True)
+    _box(ws, r, 2, "Giáo viên", HEAD_FILL, True)
+    ws.merge_cells(start_row=r, start_column=1, end_row=r + 2, end_column=1)
+    ws.merge_cells(start_row=r, start_column=2, end_row=r + 2, end_column=2)
+    col = 3
+    for d in days:
+        ws.merge_cells(start_row=r, start_column=col, end_row=r, end_column=col + 2 * P - 1)
+        _box(ws, r, col, f"Thứ {d}", HEAD_FILL, True)
+        for sh in ("S", "C"):
+            ws.merge_cells(start_row=r + 1, start_column=col, end_row=r + 1, end_column=col + P - 1)
+            _box(ws, r + 1, col, SHIFT_NAMES[sh], SHIFT_FILL[sh], True)
+            for q in range(1, P + 1):
+                _box(ws, r + 2, col + q - 1, q, SHIFT_FILL[sh])
+                ws.column_dimensions[get_column_letter(col + q - 1)].width = 6.5
+            col += P
+    for rr in (r, r + 1):
+        for cc in range(1, col):
+            ws.cell(rr, cc).border = BORDER
+    row = r + 3
+    for i, t in enumerate(p["teachers"], 1):
+        _box(ws, row, 1, i)
+        _box(ws, row, 2, t["name"], align=LEFT)
+        col = 3
+        g = by_t.get(t["name"], {})
+        for d in days:
+            for sh in ("S", "C"):
+                for q in range(1, P + 1):
+                    v = g.get((d, sh, q))
+                    txt = ""
+                    if v:
+                        txt = v[1] or v[0]
+                    _box(ws, row, col, txt, size=9)
+                    col += 1
+        ws.row_dimensions[row].height = 20
+        row += 1
+    ws.column_dimensions["A"].width = 5
+    ws.column_dimensions["B"].width = 22
+    ws.freeze_panes = ws.cell(r + 3, 3)
+    ws.cell(row + 1, 2, "Ô ghi tên lớp giáo viên dạy; ô 'SH lớp…' là tiết sinh hoạt.").font = _f(10, italic=True)
+    _page(ws)
+
+    # 2. TKB toàn trường
+    ws = wb.create_sheet(_sheet_name("TKB toàn trường", used))
+    classes = [c for c, _, _ in all_classes(p)]
+    r = _title(ws, p, "THỜI KHÓA BIỂU TOÀN TRƯỜNG", min(3 + len(classes), 20))
+    for j, h in enumerate(["Thứ", "Buổi", "Tiết"]):
+        _box(ws, r, 1 + j, h, HEAD_FILL, True)
+    for j, c in enumerate(classes):
+        _box(ws, r, 4 + j, c, HEAD_FILL, True)
+        ws.column_dimensions[get_column_letter(4 + j)].width = 13
+    row = r + 1
+    for d in days:
+        ws.merge_cells(start_row=row, start_column=1, end_row=row + 2 * P - 1, end_column=1)
+        for sh in ("S", "C"):
+            ws.merge_cells(start_row=row, start_column=2, end_row=row + P - 1, end_column=2)
+            for q in range(1, P + 1):
+                _box(ws, row, 1, f"Thứ {d}" if (sh == "S" and q == 1) else None, HEAD_FILL, True)
+                _box(ws, row, 2, SHIFT_NAMES[sh] if q == 1 else None, SHIFT_FILL[sh], True)
+                _box(ws, row, 3, q, SHIFT_FILL[sh])
+                for j, c in enumerate(classes):
+                    v = by_c.get(c, {}).get((d, sh, q))
+                    txt = f"{v[0]}\n{short_name(v[1])}" if v and v[1] else (v[0] if v else "")
+                    _box(ws, row, 4 + j, txt, FIXED_FILL if v and v[0] in fixed_labels else None, size=9)
+                ws.row_dimensions[row].height = 28
+                row += 1
+    ws.column_dimensions["A"].width = 7
+    ws.column_dimensions["B"].width = 7
+    ws.column_dimensions["C"].width = 5
+    ws.freeze_panes = ws.cell(r + 1, 4)
+    _page(ws)
+
+    # 3. TKB từng lớp (cùng 1 sheet, mỗi lớp 1 trang)
+    ws = wb.create_sheet(_sheet_name("TKB từng lớp", used))
+    row = 1
+    for c, g, ms in all_classes(p):
+        gv = next((t["name"] for t in p["teachers"] if t.get("gvcn") == c), "")
+        row = _title(ws, p, f"THỜI KHÓA BIỂU LỚP {c}", 2 + len(days), row)
+        ws.cell(row - 1, 1, f"GV chủ nhiệm: {gv}    ·    Học chính buổi {SHIFT_NAMES[ms].lower()}").font = _f(11)
+        row = _grid(ws, p, row, by_c.get(c, {}),
+                    lambda v: (f"{v[0]}\n{short_name(v[1])}" if v[1] else v[0], v[0] in fixed_labels))
+        ws.row_breaks.append(_brk(row))
+        row += 2
+    _page(ws, landscape=False)
+
+    # 4. Mỗi giáo viên 1 sheet
+    for t in p["teachers"]:
+        ws = wb.create_sheet(_sheet_name(t["name"], used))
+        st = ev["stats"].get(t["name"], {})
+        row = _title(ws, p, f"THỜI KHÓA BIỂU GIÁO VIÊN: {t['name'].upper()}", 2 + len(days))
+        info = f"Tổng: {st.get('periods', 0)} tiết/tuần · {st.get('sessions', 0)} buổi lên trường"
+        if t.get("gvcn"):
+            info += f" · Chủ nhiệm lớp {t['gvcn']}"
+        ws.cell(row - 1, 1, info).font = _f(11)
+        _grid(ws, p, row, by_t.get(t["name"], {}),
+              lambda v: (f"{v[0]}\n{v[1]}" if v[1] else v[0], not v[1]))
+        _page(ws, landscape=False)
+
+    # 5. Thống kê + nguyện vọng chưa đạt
+    ws = wb.create_sheet(_sheet_name("Thống kê", used))
+    r = _title(ws, p, "THỐNG KÊ GIÁO VIÊN", 7)
+    heads = ["STT", "Giáo viên", "Chủ nhiệm", "Số tiết/tuần", "Số buổi lên trường",
+             "Số ngày dạy 2 buổi", "Nguyện vọng chưa đáp ứng"]
+    widths = [5, 24, 10, 11, 12, 11, 60]
+    for j, (h, w) in enumerate(zip(heads, widths)):
+        _box(ws, r, 1 + j, h, HEAD_FILL, True)
+        ws.column_dimensions[get_column_letter(1 + j)].width = w
+    by_iss = {}
+    for t, k, det in ev["issues"]:
+        by_iss.setdefault(t, []).append(f"{PREF_LABELS.get(k, k)} – {det}")
+    for i, t in enumerate(p["teachers"], 1):
+        st = ev["stats"].get(t["name"], {})
+        vals = [i, t["name"], t.get("gvcn", ""), st.get("periods", 0), st.get("sessions", 0),
+                st.get("both_days", 0), "\n".join(by_iss.get(t["name"], [])) or "Đáp ứng đủ"]
+        for j, v in enumerate(vals):
+            _box(ws, r + i, 1 + j, v, align=LEFT if j in (1, 6) else CENTER, size=10)
+    _page(ws)
+    wb.save(path)
+
+
+def _brk(row):
+    from openpyxl.worksheet.pagebreak import Break
+    return Break(id=row)
+
+
+# ------------------------------------------------------------------ file mẫu
+def export_template(p: dict, path: str) -> None:
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "GiaoVien"
+    heads = ["Họ tên", "Chủ nhiệm lớp", "Nuôi con nhỏ (x)", "Ở xa (x)", "Sáng T5 → chiều nghỉ T1 (x)",
+             "Không T1 sáng (x)", "Không T1 chiều (x)", "3–4 tiết/buổi (x)", "Hạn chế tiết trống (x)",
+             "Lịch bận (VD: 2S, 4C)"]
+    keys = ["con_nho", "o_xa", "s5c1", "no_t1_s", "no_t1_c", "load34", "no_gap"]
+    for j, h in enumerate(heads):
+        _box(ws, 1, 1 + j, h, HEAD_FILL, True)
+        ws.column_dimensions[get_column_letter(1 + j)].width = 16 if j else 26
+    ws.row_dimensions[1].height = 45
+    for i, t in enumerate(p["teachers"], 2):
+        ws.cell(i, 1, t["name"])
+        ws.cell(i, 2, t.get("gvcn", ""))
+        for j, k in enumerate(keys):
+            ws.cell(i, 3 + j, "x" if t["prefs"].get(k) else "")
+        ws.cell(i, 10, ", ".join(t.get("busy", [])))
+    ws2 = wb.create_sheet("PhanCong")
+    for j, h in enumerate(["Họ tên giáo viên", "Môn", "Các lớp (cách nhau dấu phẩy)"]):
+        _box(ws2, 1, 1 + j, h, HEAD_FILL, True)
+    ws2.column_dimensions["A"].width = 26
+    ws2.column_dimensions["B"].width = 16
+    ws2.column_dimensions["C"].width = 50
+    for i, a in enumerate(p["assign"], 2):
+        ws2.cell(i, 1, a["teacher"])
+        ws2.cell(i, 2, a["subject"])
+        ws2.cell(i, 3, ", ".join(a["classes"]))
+    ws3 = wb.create_sheet("HuongDan")
+    for i, line in enumerate([
+        "Sheet GiaoVien: mỗi dòng 1 giáo viên. Đánh 'x' vào nguyện vọng của giáo viên.",
+        "Lịch bận: Thứ + S (sáng) hoặc C (chiều), ví dụ '2S, 4C' = bận sáng thứ 2 và chiều thứ 4.",
+        "Sheet PhanCong: mỗi dòng 1 giáo viên – 1 môn – các lớp dạy.",
+        "Tên môn phải giống tên môn trong tab Môn học. Tên lớp phải giống tab Trường & lớp (VD: 6A1).",
+    ], 1):
+        ws3.cell(i, 1, line)
+    ws3.column_dimensions["A"].width = 100
+    wb.save(path)
+
+
+def import_template(path: str):
+    """Đọc file mẫu. Trả về (teachers, assign)."""
+    wb = load_workbook(path, data_only=True)
+    teachers, assign = [], []
+    keys = ["con_nho", "o_xa", "s5c1", "no_t1_s", "no_t1_c", "load34", "no_gap"]
+    from .model import parse_busy
+    if "GiaoVien" in wb.sheetnames:
+        for row in wb["GiaoVien"].iter_rows(min_row=2, values_only=True):
+            if not row or not row[0] or not str(row[0]).strip():
+                continue
+            row = list(row) + [None] * 10
+            prefs = dict(DEFAULT_TEACHER_PREFS)
+            for j, k in enumerate(keys):
+                prefs[k] = bool(row[2 + j] and str(row[2 + j]).strip())
+            teachers.append({"name": str(row[0]).strip(), "gvcn": str(row[1] or "").strip(),
+                             "prefs": prefs, "busy": parse_busy(str(row[9] or ""))})
+    if "PhanCong" in wb.sheetnames:
+        for row in wb["PhanCong"].iter_rows(min_row=2, values_only=True):
+            if not row or not row[0] or not row[1]:
+                continue
+            cls = [c.strip() for c in str(row[2] or "").replace(";", ",").split(",") if c.strip()]
+            assign.append({"teacher": str(row[0]).strip(), "subject": str(row[1]).strip(), "classes": cls})
+    return teachers, assign

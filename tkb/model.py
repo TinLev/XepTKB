@@ -1,0 +1,261 @@
+"""Dữ liệu dự án TKB: cấu trúc, giá trị mặc định, đọc/ghi file, dữ liệu mẫu."""
+from __future__ import annotations
+
+import copy
+import json
+
+SHIFT_NAMES = {"S": "Sáng", "C": "Chiều"}
+
+# Khoá nguyện vọng -> mô tả (theo thứ tự ưu tiên mặc định)
+PREF_LABELS = {
+    "con_nho": "Nuôi con nhỏ: tối đa 3 tiết/buổi",
+    "o_xa": "Ở xa: hạn chế ngày dạy cả 2 buổi",
+    "s5c1": "Sáng dạy tiết 5 thì chiều không dạy tiết 1",
+    "no_t1": "Không dạy tiết 1 (sáng/chiều)",
+    "load34": "Mỗi buổi dạy 3–4 tiết",
+    "no_gap": "Hạn chế tiết trống giữa buổi",
+}
+DEFAULT_PRIORITY = list(PREF_LABELS.keys())
+PRIORITY_WEIGHTS = [100, 50, 30, 20, 10, 5]
+
+# Cột nguyện vọng trên bảng giáo viên
+TEACHER_PREF_KEYS = ["con_nho", "o_xa", "s5c1", "no_t1_s", "no_t1_c", "load34", "no_gap"]
+TEACHER_PREF_HEADERS = {
+    "con_nho": "Nuôi con nhỏ\n(≤3 tiết/buổi)",
+    "o_xa": "Ở xa (hạn chế\n2 buổi/ngày)",
+    "s5c1": "Sáng T5 →\nchiều nghỉ T1",
+    "no_t1_s": "Không T1\nsáng",
+    "no_t1_c": "Không T1\nchiều",
+    "load34": "3–4 tiết\n/buổi",
+    "no_gap": "Hạn chế\ntiết trống",
+}
+DEFAULT_TEACHER_PREFS = {
+    "con_nho": False, "o_xa": False, "s5c1": True, "no_t1_s": False,
+    "no_t1_c": False, "load34": True, "no_gap": True,
+}
+
+DOUBLE_MODES = {
+    "khong": "Mỗi ngày tối đa 1 tiết",
+    "lien_1": "Đúng 1 lần 2 tiết liền/tuần",
+    "cach": "Được 2 tiết/buổi nhưng không liền nhau",
+}
+_OLD_DOUBLE = {"bat_buoc": "lien_1", "uu_tien": "cach"}
+RESOURCES = {"": "Không", "tin": "Phòng Tin", "san": "Sân thể dục"}
+
+
+def other_shift(s: str) -> str:
+    return "C" if s == "S" else "S"
+
+
+def day_name(d: int) -> str:
+    return f"Thứ {d}"
+
+
+def empty_project() -> dict:
+    return {
+        "version": 1,
+        "school": "",
+        "year": "2026 - 2027",
+        "days": 5,                 # 5: Thứ 2–6, 6: Thứ 2–7
+        "max_periods": 5,          # số tiết tối đa mỗi buổi
+        "min_main_lessons": 4,     # buổi chính học ít nhất mấy tiết
+        "max_trai": 3,             # trái buổi tối đa mấy tiết
+        "room_tin": 1,
+        "san": 2,
+        "time_limit": 120,
+        "grades": [
+            {"name": "6", "shift": "C", "classes": []},
+            {"name": "7", "shift": "C", "classes": []},
+            {"name": "8", "shift": "S", "classes": []},
+            {"name": "9", "shift": "S", "classes": []},
+        ],
+        "fixed": default_fixed(),
+        "subjects": default_subjects(),
+        "teachers": [],
+        "assign": [],
+        "priority": list(DEFAULT_PRIORITY),
+        "result": None,
+    }
+
+
+def default_fixed() -> list:
+    return [
+        {"day": 2, "shift": "S", "period": 1, "label": "Chào cờ", "gvcn": True},
+        {"day": 2, "shift": "C", "period": 5, "label": "SH dưới cờ", "gvcn": True},
+        {"day": 6, "shift": "S", "period": 5, "label": "SH lớp", "gvcn": True},
+        {"day": 6, "shift": "C", "period": 5, "label": "SH lớp", "gvcn": True},
+    ]
+
+
+def _subj(name, n, trai=(), double="khong", resource="", per=None):
+    periods = {g: n for g in ("6", "7", "8", "9")}
+    if per:
+        periods.update(per)
+    return {"name": name, "periods": periods, "trai_grades": list(trai),
+            "double": double, "resource": resource}
+
+
+def default_subjects() -> list:
+    """Số tiết tham khảo theo chương trình GDPT 2018 (nhà trường sửa lại cho đúng)."""
+    all_g = ("6", "7", "8", "9")
+    return [
+        _subj("Toán", 4, double="cach"),
+        _subj("Ngữ văn", 4, double="lien_1"),
+        _subj("Tiếng Anh", 3),
+        _subj("KHTN", 4),
+        _subj("Lịch sử", 2),
+        _subj("Địa lí", 1),
+        _subj("GDCD", 1),
+        _subj("Công nghệ", 1),
+        _subj("Âm nhạc", 1),
+        _subj("Mĩ thuật", 1),
+        _subj("Tin học", 1, trai=("6", "7"), resource="tin"),
+        _subj("Thể dục", 2, trai=all_g, resource="san"),
+        _subj("HĐTN", 1, trai=all_g),
+        _subj("GDĐP", 1, trai=all_g),
+    ]
+
+
+def normalize(p: dict) -> dict:
+    """Bổ sung khoá thiếu khi mở file cũ."""
+    base = empty_project()
+    for k, v in base.items():
+        if k not in p:
+            p[k] = copy.deepcopy(v)
+    for t in p["teachers"]:
+        prefs = dict(DEFAULT_TEACHER_PREFS)
+        prefs.update(t.get("prefs", {}))
+        t["prefs"] = prefs
+        t.setdefault("gvcn", "")
+        t.setdefault("busy", [])
+    for s in p["subjects"]:
+        s.setdefault("trai_grades", [])
+        s.setdefault("double", "khong")
+        s.setdefault("resource", "")
+        s.setdefault("periods", {})
+        s["double"] = _OLD_DOUBLE.get(s["double"], s["double"])
+        if s["double"] not in DOUBLE_MODES:
+            s["double"] = "khong"
+    pr = [k for k in p.get("priority") or [] if k in PREF_LABELS]
+    p["priority"] = pr + [k for k in DEFAULT_PRIORITY if k not in pr]
+    return p
+
+
+def load(path: str) -> dict:
+    with open(path, "r", encoding="utf-8") as f:
+        return normalize(json.load(f))
+
+
+def save(p: dict, path: str) -> None:
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(p, f, ensure_ascii=False, indent=1)
+
+
+def days_list(p: dict) -> list:
+    return list(range(2, 2 + int(p["days"])))
+
+
+def all_classes(p: dict) -> list:
+    """[(tên lớp, khối, ca chính)]"""
+    out = []
+    for g in p["grades"]:
+        for c in g["classes"]:
+            out.append((c, g["name"], g["shift"]))
+    return out
+
+
+def gen_class_names(grade: str, n: int) -> list:
+    return [f"{grade}A{i}" for i in range(1, n + 1)]
+
+
+def parse_busy(text: str) -> list:
+    """'2S, 4C' -> ['2S','4C']  (Thứ 2 sáng, Thứ 4 chiều)."""
+    out = []
+    for tok in text.replace(";", ",").replace(" ", ",").split(","):
+        tok = tok.strip().upper()
+        if len(tok) >= 2 and tok[:-1].isdigit() and tok[-1] in "SC":
+            out.append(tok)
+    return out
+
+
+def short_name(full: str) -> str:
+    parts = full.split()
+    return parts[-1] if parts else full
+
+
+# ---------------------------------------------------------------- dữ liệu mẫu
+def sample_project() -> dict:
+    p = empty_project()
+    p["school"] = "TRƯỜNG THCS MẪU"
+    for g in p["grades"]:
+        g["classes"] = gen_class_names(g["name"], 4)
+    classes = [c for c, _, _ in all_classes(p)]
+    by_grade = {g["name"]: g["classes"] for g in p["grades"]}
+
+    teachers = []
+    assign = []
+    gvcn_pool = list(classes)
+
+    def add(name, subject, cls, prefs=None, busy=None):
+        t = {"name": name, "gvcn": "", "prefs": dict(DEFAULT_TEACHER_PREFS), "busy": busy or []}
+        if prefs:
+            t["prefs"].update(prefs)
+        teachers.append(t)
+        assign.append({"teacher": name, "subject": subject, "classes": list(cls)})
+        return t
+
+    ho = ["Nguyễn Thị", "Trần Văn", "Lê Thị", "Phạm Văn", "Hoàng Thị", "Võ Văn", "Đặng Thị", "Bùi Văn"]
+    ten = iter(["Hoa", "Nam", "Lan", "Hùng", "Mai", "Tuấn", "Hương", "Dũng", "Thu", "Minh", "Yến", "Sơn",
+                "Hạnh", "Phúc", "Trang", "Long", "Nga", "Quang", "Vân", "Bình", "Thảo", "Cường", "Liên",
+                "Hải", "My", "Khoa", "Ngọc", "Tâm", "Oanh", "Đức", "Huyền", "Thắng"])
+    k = [0]
+
+    def nm():
+        k[0] += 1
+        return f"{ho[k[0] % len(ho)]} {next(ten)}"
+
+    g6, g7, g8, g9 = by_grade["6"], by_grade["7"], by_grade["8"], by_grade["9"]
+    # 4 lớp/khối -> mỗi GV môn chính dạy 4 lớp
+    for subj in ("Toán", "Ngữ văn", "KHTN"):
+        add(nm(), subj, g6, prefs={"con_nho": subj == "Ngữ văn"})
+        add(nm(), subj, g7)
+        add(nm(), subj, g8, prefs={"o_xa": subj == "Toán", "no_t1_s": subj == "Toán"})
+        add(nm(), subj, g9)
+    add(nm(), "Tiếng Anh", g6 + g7[:1])
+    add(nm(), "Tiếng Anh", g7[1:] + g8[:2])
+    add(nm(), "Tiếng Anh", g8[2:] + g9, prefs={"o_xa": True})
+    add(nm(), "Lịch sử", g6 + g7)
+    add(nm(), "Lịch sử", g8 + g9)
+    add(nm(), "Địa lí", classes)
+    add(nm(), "GDCD", classes, prefs={"con_nho": True})
+    add(nm(), "Công nghệ", classes)
+    add(nm(), "Âm nhạc", classes)
+    add(nm(), "Mĩ thuật", classes)
+    add(nm(), "Tin học", classes)
+    add(nm(), "Thể dục", g6 + g7)
+    add(nm(), "Thể dục", g8 + g9)
+    add(nm(), "GDĐP", classes, prefs={"no_t1_c": True})
+
+    # GV chủ nhiệm: mỗi lớp 1 GV dạy lớp đó, dạy luôn HĐTN của lớp
+    used = set()
+    for c in gvcn_pool:
+        for t, a in zip(teachers, assign):
+            if c in a["classes"] and t["name"] not in used and a["subject"] in ("Toán", "Ngữ văn", "KHTN", "Tiếng Anh"):
+                t["gvcn"] = c
+                used.add(t["name"])
+                break
+    for t in teachers:
+        if t["gvcn"]:
+            assign.append({"teacher": t["name"], "subject": "HĐTN", "classes": [t["gvcn"]]})
+    # lớp chưa có GVCN -> GV Lịch sử/GDCD... nhận
+    rest = [c for c in classes if c not in {t["gvcn"] for t in teachers}]
+    for c in rest:
+        for t in teachers:
+            if not t["gvcn"]:
+                t["gvcn"] = c
+                assign.append({"teacher": t["name"], "subject": "HĐTN", "classes": [c]})
+                break
+    teachers[5]["busy"] = ["4C"]
+    p["teachers"] = teachers
+    p["assign"] = assign
+    return p
