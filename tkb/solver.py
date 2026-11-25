@@ -506,9 +506,11 @@ def solve(p: dict, log=None, stop=None, info=None, keep=None) -> dict:
             hist.append((float(mm.group(2)), int(mm.group(3))))
             if info is not None:
                 info.update(n=len(hist), best=hist[-1][1], t=hist[-1][0])
-    solver.parameters.log_search_progress = True
-    solver.parameters.log_to_stdout = False
-    solver.log_callback = on_log
+    track = info is not None or stop is not None     # chỉ bật khi cần tiến độ/tự dừng (bản đóng gói windowed không có stdout)
+    if track:
+        solver.parameters.log_search_progress = True
+        solver.parameters.log_to_stdout = False
+        solver.log_callback = on_log
     done = threading.Event()
 
     def watch():
