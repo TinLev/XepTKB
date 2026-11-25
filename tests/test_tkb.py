@@ -2,6 +2,7 @@
 import collections
 import copy
 import os
+import time
 import pathlib
 import sys
 import tempfile
@@ -114,9 +115,14 @@ class XepLich(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.p = model.sample_project()
-        cls.p["time_limit"] = 20
-        cls.r = solver.solve(cls.p)
+        cls.p["time_limit"] = 180              # trần, phòng máy CI 2 nhân chậm
+        info = {}
+        # Dừng ngay sau phương án tối ưu hoá ~12s (đủ dàn đều tiết) để test không chạy quá lâu
+        t0 = time.time()
+        cls.r = solver.solve(cls.p, info=info, stop=lambda: info.get("n", 0) >= 2 and time.time() - t0 > 12)
         cls.lessons = cls.r["lessons"]
+        if not cls.lessons:
+            raise AssertionError(f"Không xếp được dữ liệu mẫu trong {cls.p['time_limit']}s (status={cls.r['status']})")
 
     def test_du_lieu_mau_hop_le(self):
         self.assertEqual(solver.check(self.p)[0], [])
@@ -157,8 +163,10 @@ class XepLich(unittest.TestCase):
         pins = {solver._lkey(L) for L in cur if L.get("pin")}
         self.assertEqual(len(pins), 2)
         q = copy.deepcopy(self.p)
-        q["time_limit"] = 15
-        r = solver.solve(q, keep=cur)
+        q["time_limit"] = 120
+        info = {}
+        t0 = time.time()
+        r = solver.solve(q, keep=cur, info=info, stop=lambda: info.get("n", 0) >= 1 and time.time() - t0 > 8)
         self.assertEqual({solver._lkey(L) for L in r["lessons"] if L.get("pin")}, pins)
         self.assertEqual(r["lost_pins"], [])
         self.assertEqual(len(r["lessons"]), len(cur))
