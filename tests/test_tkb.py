@@ -165,8 +165,8 @@ class XepLich(unittest.TestCase):
         q = copy.deepcopy(self.p)
         q["time_limit"] = 120
         info = {}
-        t0 = time.time()
-        r = solver.solve(q, keep=cur, info=info, stop=lambda: info.get("n", 0) >= 1 and time.time() - t0 > 8)
+        r = solver.solve(q, keep=cur, info=info,
+                         stop=lambda: 0 < info.get("best", 10 ** 9) < solver.PIN_WEIGHT)
         self.assertEqual({solver._lkey(L) for L in r["lessons"] if L.get("pin")}, pins)
         self.assertEqual(r["lost_pins"], [])
         self.assertEqual(len(r["lessons"]), len(cur))
