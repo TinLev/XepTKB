@@ -129,6 +129,8 @@ def check(p: dict):
         mode = ctx.subj[s].get("double", "khong")
         if mode == "khong" and n > D:
             errs.append(f"Môn {s} khối {ctx.cls_grade[c]} có {n} tiết/tuần > {D} ngày, phải cho phép tiết đôi.")
+        if mode == "kep" and n % 2:
+            errs.append(f"Môn {s} khối {ctx.cls_grade[c]} học tiết kép nhưng số tiết/tuần ({n}) là số lẻ.")
         if n > 2 * D:
             errs.append(f"Môn {s} khối {ctx.cls_grade[c]} quá nhiều tiết ({n}).")
         r = ctx.subj[s].get("resource", "")
@@ -287,11 +289,14 @@ def solve(p: dict, log=None, stop=None) -> dict:
             qs = sorted(vs)
             for i, a in enumerate(qs):
                 for b in qs[i + 1:]:
-                    if mode == "lien_1" and b - a > 1:      # 2 tiết phải liền nhau
+                    if mode in ("lien_1", "kep") and b - a > 1:   # 2 tiết phải liền nhau
                         m.Add(vs[a] + vs[b] <= 1)
                     if mode == "cach" and b - a == 1:       # 2 tiết không được liền nhau
                         m.Add(vs[a] + vs[b] <= 1)
             two = m.NewBoolVar("")
+            if mode == "kep":                               # mỗi ngày 0 hoặc 2 tiết liền
+                m.Add(cnt == 2 * two)
+                continue
             m.Add(cnt == 2).OnlyEnforceIf(two)
             m.Add(cnt <= 1).OnlyEnforceIf(two.Not())
             doubles.append(two)
@@ -489,6 +494,32 @@ def evaluate(p: dict, lessons: list) -> dict:
             qs = [q for q in range(1, P + 1) if (d, ms, q) in grid]
             if qs and qs != list(range(1, len(qs) + 1)):
                 class_warn.append(f"Lớp {c} {_d(d)}: buổi chính có tiết trống xen giữa.")
+    # quy định tiết đôi/kép (có thể bị phá khi đổi chỗ bằng tay)
+    per = defaultdict(list)
+    for L in lessons:
+        per[(L["class"], L["subject"], L["day"])].append(L["period"])
+    tot = defaultdict(int)
+    dbl = defaultdict(int)
+    for (c, s, d), qs in per.items():
+        mode = ctx.subj.get(s, {}).get("double", "khong")
+        qs.sort()
+        tot[(c, s)] += 1
+        if len(qs) == 2 and qs[1] - qs[0] == 1:
+            dbl[(c, s)] += 1
+        bad = ""
+        if mode == "khong" and len(qs) > 1:
+            bad = f"có {len(qs)} tiết trong ngày"
+        elif mode == "cach" and len(qs) == 2 and qs[1] - qs[0] == 1:
+            bad = "2 tiết liền nhau (quy định phải cách nhau)"
+        elif mode in ("kep", "lien_1") and len(qs) == 2 and qs[1] - qs[0] > 1:
+            bad = "2 tiết không liền nhau"
+        elif mode == "kep" and len(qs) == 1:
+            bad = "chỉ có 1 tiết (quy định tiết kép)"
+        if bad:
+            class_warn.append(f"Lớp {c} {_d(d)}: môn {s} {bad}.")
+    for (c, s), _ in tot.items():
+        if ctx.subj.get(s, {}).get("double") == "lien_1" and dbl[(c, s)] != 1 and ctx.n_periods(c, s) >= 2:
+            class_warn.append(f"Lớp {c}: môn {s} có {dbl[(c, s)]} lần 2 tiết liền (quy định đúng 1 lần/tuần).")
     return {"issues": issues, "stats": stats, "class_warn": class_warn}
 
 

@@ -40,6 +40,7 @@ DOUBLE_MODES = {
     "khong": "Mỗi ngày tối đa 1 tiết",
     "lien_1": "Đúng 1 lần 2 tiết liền/tuần",
     "cach": "Được 2 tiết/buổi nhưng không liền nhau",
+    "kep": "Luôn 2 tiết liền (tiết kép)",
 }
 _OLD_DOUBLE = {"bat_buoc": "lien_1", "uu_tien": "cach"}
 RESOURCES = {"": "Không", "tin": "Phòng Tin", "san": "Sân thể dục"}
@@ -112,7 +113,7 @@ def default_subjects() -> list:
         _subj("Âm nhạc", 1),
         _subj("Mĩ thuật", 1),
         _subj("Tin học", 1, trai=("6", "7"), resource="tin"),
-        _subj("Thể dục", 2, trai=all_g, resource="san"),
+        _subj("Thể dục", 2, trai=all_g, double="kep", resource="san"),
         _subj("HĐTN", 1, trai=all_g),
         _subj("GDĐP", 1, trai=all_g),
     ]
