@@ -34,7 +34,24 @@ jobs:
             Write-Host "Selftest quá 120s trên máy CI, bỏ qua."
             try { Stop-Process -Id $p.Id -Force } catch {}
           }
+      - name: Tạo patch.zip (chỉ các file Python đã thay đổi)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path patch\tkb | Out-Null
+          Copy-Item tkb\__init__.py  patch\tkb\
+          Copy-Item tkb\model.py     patch\tkb\
+          Copy-Item tkb\solver.py    patch\tkb\
+          Copy-Item tkb\assign.py    patch\tkb\
+          Copy-Item tkb\excel.py     patch\tkb\
+          Copy-Item tkb\gui.py       patch\tkb\
+          Copy-Item tkb\importers.py patch\tkb\
+          Copy-Item tkb\dialogs.py   patch\tkb\
+          Compress-Archive -Path patch -DestinationPath dist\patch.zip
       - uses: actions/upload-artifact@v4
         with:
           name: XepTKB-windows
           path: dist/XepTKB.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XepTKB-patch
+          path: dist/patch.zip
