@@ -141,7 +141,7 @@ def default_subjects() -> list:
         _subj("Tin học", 1, trai=("6", "7"), resource="tin"),
         _subj("Thể dục", 2, trai=all_g, double="kep", resource="san"),
         _subj("HĐTN", 3, trai=all_g, double="mot_buoi"),
-        _subj("GDĐP", 1, trai=all_g),
+        _subj("GDĐP", 2, trai=all_g, double="kep"),
     ]
 
 
